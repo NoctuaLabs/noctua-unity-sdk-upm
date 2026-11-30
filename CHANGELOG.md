@@ -2,7 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## [0.139.0] - 2026-11-23
+## [0.140.0] - 2026-11-30
 
 ### ⚙️ Miscellaneous
 
@@ -85,6 +85,7 @@ All notable changes to this project will be documented in this file.
 - *(liveops)* Remove OwnershipProvider
 - *(liveops)* Hold auto-show for a purchase-limited offer until login
 - *(liveops)* Rename the purchase limits to once forever and once per day
+- *(event)* Add current_scene to all events
 
 ### 🐛 Bug Fixes
 
@@ -191,6 +192,7 @@ All notable changes to this project will be documented in this file.
 - *(iap)* Deliver the items set on a SKU, and buy popup offers in the SDK
 - *(liveops)* Hide a purchase_daily campaign for the rest of the player's local day
 - *(liveops)* Show campaign translations in the player's language
+- *(push)* Deliver Android FCM token refreshes to Unity
 
 ## [0.122.0] - 2026-05-18
 
