@@ -254,5 +254,20 @@
     "ErrorRePasswordNotMatch": "Mật khẩu không khớp với mật khẩu xác nhận",
     "LiveOpsMissionsUnavailable": "Nhiệm vụ hiện không khả dụng. Vui lòng thử lại sau.",
     "LiveOpsCampaignPurchased": "Đã mua",
-    "LiveOpsCampaignAlreadyPurchased": "Bạn đã mua ưu đãi này rồi."
+    "LiveOpsCampaignAlreadyPurchased": "Bạn đã mua ưu đãi này rồi.",
+
+    "InboxPromotionCenterTitle": "Khuyến mãi",
+    "InboxPromotionCenterSubtitle": "Đừng bỏ lỡ các ưu đãi có hạn này!",
+    "InboxPromotionCenterTabAll": "Tất cả",
+    "InboxPromotionCenterTabOffers": "Ưu đãi",
+    "InboxPromotionCenterTabEvents": "Sự kiện",
+    "InboxPromotionCenterTabRewards": "Phần thưởng",
+    "InboxPromotionCenterOngoing": "Đang diễn ra",
+    "InboxPromotionCenterDaysLeft": "Còn {0} ngày",
+    "InboxPromotionCenterHoursLeft": "Còn {0} giờ",
+    "InboxPromotionCenterMinutesLeft": "Còn {0} phút",
+    "InboxPromotionCenterFrom": "Từ {0}",
+    "InboxPromotionCenterEmpty": "Hiện chưa có sự kiện",
+    "InboxPromotionCenterEmptyHint": "Hãy quay lại sau để xem ưu đãi và sự kiện mới.",
+    "InboxPromotionCenterDiscount": "-{0}%"
 }

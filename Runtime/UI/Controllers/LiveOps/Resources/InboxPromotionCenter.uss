@@ -1,0 +1,286 @@
+/* Inbox Promotion Center, in the login dialog theme (Resources/Noctua.uss, AccountItem.uss). */
+
+.ipc-root {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+/* A popup, not a page: at most 72% of the screen's height (portrait or landscape), shorter
+   when there are few rows; a longer list scrolls inside it. */
+.ipc-dialog {
+    width: 88%;
+    max-width: 640px;
+    max-height: 72%;
+    flex-direction: column;
+    padding: 18px;
+    border-radius: 20px;
+    border-width: 1px;
+    border-color: rgba(165, 165, 165, 0.5);
+    background-color: rgb(31, 34, 39);
+}
+
+/* Landscape: the panel is 360 units tall, so the header gets out of the rows' way. */
+.ipc-dialog--landscape {
+    width: 80%;
+    max-height: 92%;
+    padding: 12px 18px 12px 18px;
+}
+
+.ipc-dialog--landscape .ipc-subtitle {
+    display: none;
+}
+
+.ipc-dialog--landscape .ipc-header {
+    margin-bottom: 8px;
+}
+
+.ipc-dialog--landscape .ipc-tabs {
+    margin-bottom: 8px;
+}
+
+.ipc-dialog--landscape .ipc-tab {
+    height: 28px;
+}
+
+.ipc-header {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: flex-start;
+    margin-bottom: 14px;
+}
+
+.ipc-header-text {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.ipc-title {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    margin: 0;
+    padding: 0;
+}
+
+.ipc-subtitle {
+    font-size: 12px;
+    color: rgb(139, 142, 145);
+    margin: 2px 0 0 0;
+    padding: 0;
+    white-space: normal;
+}
+
+.ipc-exit {
+    width: 26px;
+    height: 26px;
+    border-radius: 13px;
+    border-width: 0;
+    margin: 0 0 0 12px;
+    padding: 0;
+    flex-shrink: 0;
+    background-color: rgb(62, 66, 72);
+    background-image: resource('ExitIcon');
+    -unity-background-scale-mode: scale-to-fit;
+    background-size: 16px 16px;
+}
+
+/* Never shrinks under a long list, so it can't slide over the first row. */
+.ipc-tabs {
+    flex-shrink: 0;
+    flex-direction: row;
+    margin-bottom: 12px;
+}
+
+.ipc-tab {
+    flex-grow: 1;
+    flex-basis: 0;
+    min-width: 0;
+    height: 34px;
+    margin: 0 4px 0 4px;
+    padding: 0 4px 0 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    border-radius: 17px;
+    border-width: 0;
+    background-color: rgb(45, 49, 56);
+    color: rgb(229, 231, 235);
+    font-size: 13px;
+    -unity-font-style: bold;
+}
+
+.ipc-tab:first-child {
+    margin-left: 0;
+}
+
+.ipc-tab:last-child {
+    margin-right: 0;
+}
+
+.ipc-tab--on {
+    background-color: rgb(59, 130, 246);
+    color: rgb(255, 255, 255);
+}
+
+.ipc-list {
+    flex-grow: 1;
+    flex-shrink: 1;
+}
+
+.ipc-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 8px;
+    padding: 8px;
+    border-radius: 10px;
+    background-color: rgb(45, 49, 56);
+}
+
+.ipc-row:hover {
+    background-color: rgb(52, 56, 64);
+}
+
+.ipc-row:active {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.ipc-thumb {
+    width: 96px;
+    height: 60px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    justify-content: center;
+    align-items: center;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.ipc-thumb--offers {
+    background-color: rgba(168, 95, 247, 0.25);
+}
+
+.ipc-thumb--events {
+    background-color: rgba(251, 146, 60, 0.25);
+}
+
+.ipc-thumb--rewards {
+    background-color: rgba(23, 163, 74, 0.25);
+}
+
+.ipc-thumb-icon {
+    font-size: 26px;
+    -unity-font-style: bold;
+    color: rgba(255, 255, 255, 0.85);
+    margin: 0;
+    padding: 0;
+}
+
+.ipc-dot {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    border-width: 2px;
+    border-color: rgb(45, 49, 56);
+    background-color: rgb(239, 68, 68);
+}
+
+.ipc-info {
+    flex-grow: 1;
+    flex-shrink: 1;
+    margin: 0 12px 0 12px;
+    overflow: hidden;
+}
+
+.ipc-heading {
+    flex-direction: row;
+    align-items: flex-start;
+    overflow: hidden;
+}
+
+.ipc-discount {
+    flex-shrink: 0;
+    height: 18px;
+    margin: 0 0 0 6px;
+    padding: 0 6px 0 6px;
+    border-radius: 9px;
+    background-color: rgb(239, 68, 68);
+    color: rgb(255, 255, 255);
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* Up to two lines, then cut. */
+.ipc-name {
+    flex-shrink: 1;
+    max-height: 36px;
+    overflow: hidden;
+    white-space: normal;
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(229, 231, 235);
+    margin: 0;
+    padding: 0;
+    -unity-text-overflow-position: end;
+    text-overflow: ellipsis;
+}
+
+.ipc-desc {
+    font-size: 12px;
+    color: rgb(139, 142, 145);
+    margin: 3px 0 0 0;
+    padding: 0;
+    text-overflow: ellipsis;
+}
+
+.ipc-pill {
+    align-self: flex-start;
+    height: 22px;
+    flex-shrink: 0;
+    padding: 0 10px 0 10px;
+    margin: 6px 0 0 0;
+    border-radius: 12px;
+    font-size: 11px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    background-color: rgba(239, 68, 68, 0.15);
+    color: rgb(248, 113, 113);
+}
+
+.ipc-chevron {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    margin-left: 8px;
+    background-image: resource('GoToIcon');
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.ipc-empty {
+    display: none;
+    padding: 30px 0 30px 0;
+    align-items: center;
+}
+
+.ipc-empty--on {
+    display: flex;
+}
+
+.ipc-empty-title {
+    font-size: 14px;
+    -unity-font-style: bold;
+    color: rgb(229, 231, 235);
+}
+
+.ipc-empty-hint {
+    font-size: 12px;
+    color: rgb(139, 142, 145);
+    margin-top: 4px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}

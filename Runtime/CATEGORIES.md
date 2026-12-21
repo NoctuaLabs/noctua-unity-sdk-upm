@@ -114,7 +114,8 @@ Server-driven engagement popups (purchase / event-deeplink CTAs): config merge, 
 | Logic (`Presenter/LiveOps/`) | `CampaignResolver.cs`, `CampaignValidator.cs`, `CampaignConditions.cs` (`visible_if`), `CampaignPlayerData.cs` (game-supplied `player_data`), `CampaignFrequencyGate.cs`, `CampaignActionDispatcher.cs`; `Infrastructure/LiveOps/CampaignTokens.cs`, `CampaignAssetSource.cs`, `CampaignFontSource.cs` |
 | Render (`UI/Controllers/LiveOps/`, behind `Presenter/Interfaces/ICampaignPopupUI.cs`) | `CampaignRenderer.cs`, `CampaignRenderer.Widgets.cs`, `CampaignStyleMapper.cs`, `CampaignRuntimeController.cs`, `CampaignUIHost.cs` |
 | UI (`UI/Controllers/LiveOps/`) | `CampaignPopupPresenter.cs`, `CampaignPopupFit.cs`, `Resources/CampaignPopup.uxml`, `Resources/Campaign.uss` |
-| Model (`Model/LiveOps/`) | `CampaignConfig.cs`, `CampaignItem.cs`, `CampaignNode.cs`, `CampaignAction.cs`, `CampaignCondition.cs`, `CampaignTargeting.cs`, `CampaignCloseButton.cs`, `CampaignStyleProps.cs`, `CampaignImageSrc.cs` |
+| Model (`Model/LiveOps/`) | `CampaignConfig.cs`, `CampaignItem.cs`, `CampaignNode.cs`, `CampaignAction.cs`, `CampaignCondition.cs`, `CampaignTargeting.cs`, `CampaignCloseButton.cs`, `CampaignStyleProps.cs`, `CampaignImageSrc.cs`, `InboxPromotionCenterCard.cs` |
+| Inbox Promotion Center (list of live campaigns, red "new" badge) | `Presenter/LiveOps/NoctuaLiveOpsCampaign.Inbox.cs`, `InboxPromotionCenterRows.cs` (row fallbacks, pill, price line), `InboxPromotionCenterRow.cs`; badge storage in `CampaignFrequencyGate.cs`; `Presenter/Interfaces/IInboxPromotionCenterUI.cs`; `UI/Controllers/LiveOps/InboxPromotionCenterPresenter.cs`, `Resources/InboxPromotionCenter.uxml`, `Resources/InboxPromotionCenter.uss`; facade `ShowInboxPromotionCenter` / `CloseInboxPromotionCenter` / `InboxPromotionCenterBadgeCount` on `View/LiveOps/NoctuaCampaign.cs` |
 | Wiring | `View/Noctua.Initialization.cs` → `InitCampaigns` |
 | Tests | `Tests/Runtime/Campaign/` |
 

@@ -21,6 +21,13 @@ namespace com.noctuagames.sdk
         /// <summary>Full-screen cross-promo placeholder: above the banner it replaces.</summary>
         public const int CrossPromoSortingOrder = 2;
 
+        /// <summary>
+        /// Live ops Inbox Promotion Center: above the cross-promo placeholder, below the campaign
+        /// popup, so a campaign opened from the list draws over it and the list is still there when
+        /// that campaign closes.
+        /// </summary>
+        public const float InboxPromotionCenterSortingOrder = 2.5f;
+
         /// <summary>Live ops campaign popup: above banner and cross-promo placeholders.</summary>
         public const int CampaignPopupSortingOrder = 3;
 

@@ -121,6 +121,20 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         public Dictionary<string, string> Fonts;
 
         /// <summary>
+        /// How the campaign looks as a row in the Inbox Promotion Center. Optional: a campaign
+        /// without it is still listed, using its <c>data</c> title, subtitle, price and first image.
+        /// </summary>
+        [JsonProperty("inbox_promotion_center")]
+        public InboxPromotionCenterCard InboxPromotionCenter;
+
+        /// <summary>
+        /// When the campaign was last edited in noctua-admin (ISO-8601 UTC). A change shows the
+        /// campaign as new again in the Inbox Promotion Center.
+        /// </summary>
+        [JsonProperty("updated_at")]
+        public string UpdatedAt;
+
+        /// <summary>
         /// When true, the SDK shows this campaign once automatically right after init
         /// (subject to targeting/frequency).
         /// </summary>

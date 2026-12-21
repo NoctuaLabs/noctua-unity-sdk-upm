@@ -253,5 +253,20 @@
     "ErrorRePasswordNotMatch": "Kata sandi tidak cocok dengan kata sandi ulang",
     "LiveOpsMissionsUnavailable": "Misi sedang tidak tersedia. Silakan coba lagi nanti.",
     "LiveOpsCampaignPurchased": "Sudah Dibeli",
-    "LiveOpsCampaignAlreadyPurchased": "Kamu sudah membeli penawaran ini."
+    "LiveOpsCampaignAlreadyPurchased": "Kamu sudah membeli penawaran ini.",
+
+    "InboxPromotionCenterTitle": "Promosi",
+    "InboxPromotionCenterSubtitle": "Jangan lewatkan penawaran terbatas ini!",
+    "InboxPromotionCenterTabAll": "Semua",
+    "InboxPromotionCenterTabOffers": "Penawaran",
+    "InboxPromotionCenterTabEvents": "Event",
+    "InboxPromotionCenterTabRewards": "Hadiah",
+    "InboxPromotionCenterOngoing": "Berlangsung",
+    "InboxPromotionCenterDaysLeft": "{0} hari lagi",
+    "InboxPromotionCenterHoursLeft": "{0} jam lagi",
+    "InboxPromotionCenterMinutesLeft": "{0} mnt lagi",
+    "InboxPromotionCenterFrom": "Mulai {0}",
+    "InboxPromotionCenterEmpty": "Belum ada event saat ini",
+    "InboxPromotionCenterEmptyHint": "Cek lagi nanti untuk penawaran dan event baru.",
+    "InboxPromotionCenterDiscount": "-{0}%"
 }

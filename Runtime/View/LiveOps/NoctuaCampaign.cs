@@ -38,6 +38,13 @@ namespace com.noctuagames.sdk
         /// </summary>
         public event Action<string> OnCampaignUnavailable;
 
+        /// <summary>
+        /// Fires with the Inbox Promotion Center's new red badge count whenever it changes, first
+        /// once the count is known after init (owned offers already left out). Use it to keep the
+        /// badge on your button current.
+        /// </summary>
+        public event Action<int> OnInboxPromotionCenterBadgeChanged;
+
         /// <summary>True once <c>Noctua.InitAsync</c> has set live ops up.</summary>
         public bool IsReady => _module != null;
 
@@ -81,6 +88,25 @@ namespace com.noctuagames.sdk
 
         /// <summary>Closes the open popup, if any.</summary>
         public void ClosePopup() => _module?.ClosePopup();
+
+        // ---- Inbox Promotion Center ------------------------------------------------
+
+        /// <summary>
+        /// Opens the SDK's list of every live campaign, so the player can reopen one they closed.
+        /// Tapping a row opens it; closing that campaign returns to the list. Call it from your
+        /// game's Events or Promotions button. Nothing opens before init.
+        /// </summary>
+        public void ShowInboxPromotionCenter() => _module?.ShowInboxPromotionCenter();
+
+        /// <summary>Closes the Inbox Promotion Center, and the campaign opened from it, if open.</summary>
+        public void CloseInboxPromotionCenter() => _module?.CloseInboxPromotionCenter();
+
+        /// <summary>
+        /// How many listed campaigns the player has not opened from the list yet: show it as the
+        /// red badge on your button (hide the badge at 0). A dot clears when the player opens
+        /// that campaign from the list; <see cref="OnInboxPromotionCenterBadgeChanged"/> fires with each new count. 0 before init.
+        /// </summary>
+        public int InboxPromotionCenterBadgeCount => _module?.InboxPromotionCenterBadgeCount ?? 0;
 
         /// <summary>
         /// Eligible campaigns, highest priority first; pass <see cref="CampaignItem.EngagementPurchase"/>
@@ -166,6 +192,7 @@ namespace com.noctuagames.sdk
                 _module.OnCampaignDismissed -= RaiseDismissed;
                 _module.OnProgressChanged -= RaiseProgress;
                 _module.OnCampaignUnavailable -= RaiseUnavailable;
+                _module.OnInboxPromotionCenterBadgeChanged -= RaiseBadgeChanged;
             }
 
             _module = module;
@@ -174,9 +201,11 @@ namespace com.noctuagames.sdk
             module.OnCampaignDismissed += RaiseDismissed;
             module.OnProgressChanged += RaiseProgress;
             module.OnCampaignUnavailable += RaiseUnavailable;
+            module.OnInboxPromotionCenterBadgeChanged += RaiseBadgeChanged;
             if (_handlers != null) module.Configure(_handlers);
             DrainInbox(module);
             _ready.TrySetResult(module);
+            module.RefreshInboxBadge();
         }
 
         /// <summary>SDK-only: live ops could not be set up; waiting calls throw <paramref name="error"/>.</summary>
@@ -259,6 +288,7 @@ namespace com.noctuagames.sdk
         private void RaiseClicked(string id) => Raise(OnCampaignClicked, id);
         private void RaiseDismissed(string id) => Raise(OnCampaignDismissed, id);
         private void RaiseUnavailable(string id) => Raise(OnCampaignUnavailable, id);
+        private void RaiseBadgeChanged(int count) => Raise(OnInboxPromotionCenterBadgeChanged, count);
         private void RaiseProgress(IReadOnlyList<LiveOpsProgress> progress) => Raise(OnProgressChanged, progress);
 
         private void Raise<T>(Action<T> handler, T value)

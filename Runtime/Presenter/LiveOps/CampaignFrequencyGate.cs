@@ -77,6 +77,31 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             _prefs.Save();
         }
 
+        /// <summary>
+        /// True when <paramref name="playerId"/> has opened this version of <paramref name="item"/>
+        /// from the Inbox Promotion Center. A new <c>updated_at</c> is a new version, so an edited
+        /// campaign shows as new again.
+        /// </summary>
+        public bool IsInboxSeen(CampaignItem item, string playerId)
+        {
+            if (item == null || string.IsNullOrEmpty(item.Id)) return false;
+            return _prefs.GetString(InboxSeenKey(item.Id, playerId), null) == InboxSeenValue(item);
+        }
+
+        /// <summary>Records that <paramref name="playerId"/> opened <paramref name="item"/> from the Inbox Promotion Center.</summary>
+        public void MarkInboxSeen(CampaignItem item, string playerId)
+        {
+            if (item == null || string.IsNullOrEmpty(item.Id)) return;
+            _prefs.SetString(InboxSeenKey(item.Id, playerId), InboxSeenValue(item));
+            _prefs.Save();
+        }
+
+        // Prefixed so an empty updated_at still differs from "never stored".
+        private static string InboxSeenValue(CampaignItem item) => "v:" + (item.UpdatedAt ?? string.Empty);
+
+        private static string InboxSeenKey(string id, string playerId) =>
+            KeyPrefix + id + ".InboxSeen." + (string.IsNullOrEmpty(playerId) ? "anonymous" : playerId);
+
         private List<DateTime> ReadShows(string id)
         {
             var result = new List<DateTime>();

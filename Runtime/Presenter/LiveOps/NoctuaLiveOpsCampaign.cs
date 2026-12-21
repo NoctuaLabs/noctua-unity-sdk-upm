@@ -13,14 +13,15 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
     /// </summary>
     public sealed partial class NoctuaLiveOpsCampaign
     {
-        private const string ImpressionEvent = "live_ops_campaign_impression";
-        private const string DismissEvent = "live_ops_campaign_dismiss";
+        public const string ImpressionEvent = "live_ops_campaign_impression";
+        public const string DismissEvent = "live_ops_campaign_dismiss";
 
         private readonly ILogger _log = new NoctuaLogger(typeof(NoctuaLiveOpsCampaign));
 
         private const string LogTag = "[campaign]";
         private readonly CampaignResolver _resolver;
         private readonly ICampaignPopupUI _ui;
+        private readonly CampaignFrequencyGate _frequency;
         private readonly CampaignActionDispatcher _dispatcher;
         private readonly CampaignActionHandlers _handlers;
         private readonly IEventSender _events;
@@ -93,7 +94,8 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             ProgressTrackerOptions progress = null,
             Func<string, UniTask<bool>> isProductOwned = null,
             Func<string, UniTask<bool?>> isNonConsumable = null,
-            Func<bool> isOffline = null)
+            Func<bool> isOffline = null,
+            IPlayerPrefsStore prefs = null)
         {
             _events = events;
             _fetchStorePrices = fetchStorePrices;
@@ -106,8 +108,9 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             var assets = new CampaignAssetSource(isOffline: isOffline);
             var fonts = new CampaignFontSource();
 
+            _frequency = new CampaignFrequencyGate(prefs: prefs);
             _resolver = new CampaignResolver(
-                merged, env, new CampaignFrequencyGate(),
+                merged, env, _frequency,
                 isOffline: isOffline,
                 assetsReady: assets.AreAllImagesCached,
                 isOwned: IsFullyOwned);
@@ -144,6 +147,11 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 onDispatched: (item, _) => { if (item != null) SafeInvoke(OnCampaignClicked, item.Id); });
 
             _ui = createPopupUI?.Invoke(_dispatcher.Dispatch, assets, fonts.GetFont);
+            // The list is part of the popup UI host; a custom popup UI without it gets no list.
+            _inboxUI = _ui as IInboxPromotionCenterUI;
+            if (_ui != null && _inboxUI == null)
+                _log.Warning($"{LogTag} the popup UI does not implement IInboxPromotionCenterUI, " +
+                             "so ShowInboxPromotionCenter() will show nothing.");
         }
 
         /// <summary>The resolver behind this facade — read by the sandbox Inspector.</summary>
@@ -259,7 +267,8 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             ShowResolved(stored, playerData);
         }
 
-        private async UniTaskVoid ShowAfterOwnershipCheckAsync(CampaignItem stored, IReadOnlyDictionary<string, string> playerData)
+        private async UniTaskVoid ShowAfterOwnershipCheckAsync(
+            CampaignItem stored, IReadOnlyDictionary<string, string> playerData)
         {
             try
             {
@@ -275,12 +284,16 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         /// <summary>
         /// Shows a campaign whose per-player values are settled. <paramref name="gameData"/> is the
         /// game's own part of them, kept so later progress refreshes stay under it.
+        /// <paramref name="source"/> is where the player opened it from
+        /// (<see cref="SourceInboxPromotionCenter"/>), or null for an auto or game-called popup.
+        /// False when it could not be shown.
         /// </summary>
-        private void ShowResolved(
+        private bool ShowResolved(
             CampaignItem stored,
             IReadOnlyDictionary<string, string> playerData,
             bool progressBacked = false,
-            IReadOnlyDictionary<string, string> gameData = null)
+            IReadOnlyDictionary<string, string> gameData = null,
+            string source = null)
         {
             try
             {
@@ -293,8 +306,9 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                     onShown: shown =>
                     {
                         visibleTimer = System.Diagnostics.Stopwatch.StartNew();
-                        _resolver.MarkShown(shown);
-                        _events?.Send(ImpressionEvent, CampaignPayload(shown));
+                        // Opened by the player from the list: not an auto show, so the cap stays put.
+                        if (source == null) _resolver.MarkShown(shown);
+                        _events?.Send(ImpressionEvent, WithSource(CampaignPayload(shown), source));
                         SafeInvoke(OnCampaignShown, shown.Id);
                     },
                     onClosed: () =>
@@ -308,13 +322,16 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                         }
                         if (_dispatcher.CurrentDismiss == (Action)popup.Close) _dispatcher.CurrentDismiss = null;
                         if (_dispatcher.CurrentBusy == (Action<bool>)popup.SetBusy) _dispatcher.CurrentBusy = null;
-                        _events?.Send(DismissEvent, DismissPayload(item, CurrentDismissReason(), visibleTimer));
+                        if (ReferenceEquals(_dispatcher.CurrentSource, source)) _dispatcher.CurrentSource = null;
+                        _events?.Send(DismissEvent, WithSource(DismissPayload(item, CurrentDismissReason(), visibleTimer), source));
                         SafeInvoke(OnCampaignDismissed, item.Id);
+                        if (source != null) OnInboxCampaignClosed();
                     },
                     onFailed: () => _log.Warning($"ShowPopup: campaign '{item.Id}' failed to render"));
 
                 _dispatcher.CurrentDismiss = popup.Close;
                 _dispatcher.CurrentBusy = popup.SetBusy;
+                _dispatcher.CurrentSource = source;
                 _shownItem = stored;
                 _shownPlayerData = playerData;
                 _shownProgressBacked = progressBacked;
@@ -325,10 +342,12 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
 
                 // Shown with the USD fallback; swap in the player's local prices once known.
                 RefreshStorePricesAsync(stored).Forget();
+                return true;
             }
             catch (Exception e)
             {
                 _log.Error("ShowPopup failed: " + e.Message);
+                return false;
             }
         }
 
@@ -474,6 +493,35 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             return copy;
         }
 
+        /// <summary>
+        /// A copy of <paramref name="item"/> with <c>original_price</c> worked out from its
+        /// <c>price</c> and <c>discount_percent</c>, for <c>{{original_price}}</c> in popup text.
+        /// Apply it after <see cref="ApplyStorePrices"/> so the full price shares the local
+        /// currency. The same item when there is no valid discount or the campaign sends its
+        /// own <c>original_price</c>. Pure: never mutates the stored item.
+        /// <paramref name="usdSource"/> is the item before local prices, whose USD <c>price</c>
+        /// converts a <c>"step"</c> rounding; without it the price is taken as USD.
+        /// </summary>
+        public static CampaignItem ApplyDiscount(CampaignItem item, CampaignItem usdSource = null)
+        {
+            var data = item?.Data;
+            if (data == null || data.ContainsKey(InboxPromotionCenterRows.OriginalPriceKey)) return item;
+            if (!data.TryGetValue(InboxPromotionCenterRows.DiscountPercentKey, out var raw)
+                || !int.TryParse(raw, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var percent))
+                return item;
+            data.TryGetValue(PriceKey, out var price);
+            data.TryGetValue(InboxPromotionCenterRows.DiscountRoundingKey, out var rounding);
+            data.TryGetValue(InboxPromotionCenterRows.DiscountRoundingStepKey, out var step);
+            string usdPrice = null;
+            usdSource?.Data?.TryGetValue(PriceKey, out usdPrice);
+            var original = InboxPromotionCenterRows.OriginalPriceFor(price, percent, rounding, step, usdPrice);
+            if (original == null) return item;
+
+            var copy = item.ShallowCopy();
+            copy.Data = new Dictionary<string, string>(data) { [InboxPromotionCenterRows.OriginalPriceKey] = original };
+            return copy;
+        }
+
         private async UniTaskVoid RefreshStorePricesAsync(CampaignItem stored)
         {
             try
@@ -498,7 +546,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             var item = WithStoreSkus(MergePlayerData(ApplyLanguage(stored, _locale?.GetLanguage()), playerData));
             var ownership = OwnershipFor(item);
             return MarkOwnedButtons(
-                ApplyOwnership(ApplyStorePrices(item, _storePrices), ownership),
+                ApplyOwnership(ApplyDiscount(ApplyStorePrices(item, _storePrices), item), ownership),
                 ownership,
                 PurchasedLabel());
         }
@@ -661,6 +709,13 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             var payload = CampaignPayload(item);
             if (!string.IsNullOrEmpty(reason)) payload["reason"] = reason;
             if (visibleTimer != null) payload["visible_ms"] = visibleTimer.ElapsedMilliseconds;
+            return payload;
+        }
+
+        /// <summary><paramref name="payload"/> with <c>source</c> added when the popup was opened from somewhere; unchanged otherwise.</summary>
+        public static Dictionary<string, IConvertible> WithSource(Dictionary<string, IConvertible> payload, string source)
+        {
+            if (!string.IsNullOrEmpty(source)) payload["source"] = source;
             return payload;
         }
 

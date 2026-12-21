@@ -1,0 +1,266 @@
+[
+  {
+    "price": "$0.99",
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": "$1.10"
+  },
+  {
+    "price": "$100.00",
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": "$111.12"
+  },
+  {
+    "price": "$100",
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": "$112"
+  },
+  {
+    "price": "Rp 150.000",
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": "Rp 167.000"
+  },
+  {
+    "price": "Rp1.500.000",
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": "Rp1.670.000"
+  },
+  {
+    "price": "₫25.000",
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": "₫27.800"
+  },
+  {
+    "price": "1,99 €",
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": "2,22 €"
+  },
+  {
+    "price": "Rp 150.000",
+    "percent": 10,
+    "rounding": "exact",
+    "step": null,
+    "usd_price": null,
+    "expected": "Rp 166.667"
+  },
+  {
+    "price": "$0.99",
+    "percent": 10,
+    "rounding": "exact",
+    "step": null,
+    "usd_price": null,
+    "expected": "$1.10"
+  },
+  {
+    "price": "$1,234.56",
+    "percent": 10,
+    "rounding": "exact",
+    "step": null,
+    "usd_price": null,
+    "expected": "$1,371.73"
+  },
+  {
+    "price": "$4.99",
+    "percent": 50,
+    "rounding": "exact",
+    "step": null,
+    "usd_price": null,
+    "expected": "$9.98"
+  },
+  {
+    "price": "$0.99",
+    "percent": 10,
+    "rounding": null,
+    "step": null,
+    "usd_price": null,
+    "expected": "$1.10"
+  },
+  {
+    "price": "$0.99",
+    "percent": 10,
+    "rounding": "unknown",
+    "step": null,
+    "usd_price": null,
+    "expected": "$1.10"
+  },
+  {
+    "price": "$0.99",
+    "percent": 0,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": null
+  },
+  {
+    "price": "$0.99",
+    "percent": 100,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": null
+  },
+  {
+    "price": "$0.99",
+    "percent": -5,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": null
+  },
+  {
+    "price": "Free",
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": null
+  },
+  {
+    "price": "",
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": null
+  },
+  {
+    "price": null,
+    "percent": 10,
+    "rounding": "nice",
+    "step": null,
+    "usd_price": null,
+    "expected": null
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "0.50",
+    "usd_price": null,
+    "expected": "$1.50"
+  },
+  {
+    "price": "$4.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "1.00",
+    "usd_price": null,
+    "expected": "$7.00"
+  },
+  {
+    "price": "Rp 15.000",
+    "percent": 20,
+    "rounding": "step",
+    "step": "0.50",
+    "usd_price": "$0.99",
+    "expected": "Rp 20.000"
+  },
+  {
+    "price": "1,99 €",
+    "percent": 10,
+    "rounding": "step",
+    "step": "0.10",
+    "usd_price": "$2.19",
+    "expected": "2,25 €"
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "0",
+    "usd_price": null,
+    "expected": "$1.24"
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "500",
+    "usd_price": null,
+    "expected": "$1.24"
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "abc",
+    "usd_price": null,
+    "expected": "$1.24"
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": null,
+    "usd_price": null,
+    "expected": "$1.24"
+  },
+  {
+    "price": "Rp 15.000",
+    "percent": 20,
+    "rounding": "step",
+    "step": "0.50",
+    "usd_price": "free",
+    "expected": "Rp 18.800"
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "100",
+    "usd_price": null,
+    "expected": "$100.00"
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "100.01",
+    "usd_price": null,
+    "expected": "$1.24"
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "0.01",
+    "usd_price": null,
+    "expected": "$1.24"
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "0.005",
+    "usd_price": null,
+    "expected": "$1.24"
+  },
+  {
+    "price": "$0.99",
+    "percent": 20,
+    "rounding": "step",
+    "step": "0.505",
+    "usd_price": null,
+    "expected": "$1.24"
+  }
+]

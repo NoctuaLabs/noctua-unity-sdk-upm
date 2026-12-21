@@ -128,6 +128,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                     SaveProgress();
                     RefreshShownCampaign(item.Id);
                     SafeInvoke(OnCampaignPurchaseRecorded, item.Id);
+                    RefreshInbox(); // a bought campaign leaves the list and the badge
                     return true;
                 }
                 _unsentOnceForeverClaims.Add(key);
@@ -159,6 +160,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 await ClaimProgressAsync(key);
                 SettleOnceForeverClaim(key);
                 SafeInvoke(OnCampaignPurchaseRecorded, CampaignIdOf(key));
+                RefreshInbox(); // a bought campaign leaves the list and the badge
                 return true;
             }
             catch (NoctuaException e) when (e.ErrorCode == (int)NoctuaErrorCode.LiveOpsProgressAlreadyClaimed)
@@ -167,6 +169,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                              (orderId > 0 ? $" (order {orderId})" : string.Empty));
                 SettleOnceForeverClaim(key);
                 SafeInvoke(OnCampaignPurchaseRecorded, CampaignIdOf(key));
+                RefreshInbox(); // a bought campaign leaves the list and the badge
                 return true;
             }
             catch (Exception e) when (Classify(e) != ProgressFailure.Refused)

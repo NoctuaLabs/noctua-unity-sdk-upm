@@ -96,6 +96,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             public string CampaignId;
             public string EngagementType;
             public string ButtonId;
+            public string Source;
             public DateTime TappedAtUtc;
 
             // When the purchase handler returned. Null while it runs.
@@ -156,6 +157,14 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         /// close sees null.
         /// </summary>
         public string ActiveDismissReason { get; private set; }
+
+        /// <summary>
+        /// Where the shown popup was opened from (<c>inbox_promotion_center</c>), set on
+        /// <c>Show</c> and cleared on <c>Close</c> like <see cref="CurrentDismiss"/>. Null for an
+        /// auto or game-called popup. Added as <c>source</c> to its click and purchase events; a
+        /// purchase keeps the one it was tapped with, so it is attributed after the popup closes.
+        /// </summary>
+        public string CurrentSource { get; set; }
 
         public CampaignActionDispatcher(
             CampaignActionHandlers handlers,
@@ -300,7 +309,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             if (IsBlocked(campaign))
             {
                 _log.Info($"{LogTag} campaign '{campaign?.Id}' was already bought — purchase of '{action.ProductId}' not started");
-                _events?.Send(PurchaseResultEvent, BlockedPayload(action, campaign));
+                _events?.Send(PurchaseResultEvent, NoctuaLiveOpsCampaign.WithSource(BlockedPayload(action, campaign), CurrentSource));
                 try { _handlers.PurchaseBlocked?.Invoke(campaign); }
                 catch (Exception e) { _log.Warning($"{LogTag} PurchaseBlocked threw: {e.Message}"); }
                 return;
@@ -392,6 +401,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 CampaignId = campaign?.Id ?? string.Empty,
                 EngagementType = campaign?.EngagementType,
                 ButtonId = action.Id,
+                Source = CurrentSource,
                 TappedAtUtc = now,
             };
             _pendingPurchases[action.ProductId] = tap;
@@ -446,6 +456,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
 
             if (!string.IsNullOrEmpty(tap.EngagementType)) payload["engagement_type"] = tap.EngagementType;
             if (!string.IsNullOrEmpty(tap.ButtonId)) payload["button_id"] = tap.ButtonId;
+            if (!string.IsNullOrEmpty(tap.Source)) payload["source"] = tap.Source;
             if (outcome.OrderId > 0) payload["order_id"] = outcome.OrderId;
             if (outcome.ErrorCode != 0) payload["error_code"] = outcome.ErrorCode;
 
@@ -506,7 +517,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 payload["button_id"] = action.Id;
             }
 
-            _events?.Send(ClickEvent, payload);
+            _events?.Send(ClickEvent, NoctuaLiveOpsCampaign.WithSource(payload, CurrentSource));
         }
     }
 }

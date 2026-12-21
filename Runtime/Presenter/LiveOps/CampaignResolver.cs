@@ -91,9 +91,19 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         /// <paramref name="engagementType"/> is non-null, only campaigns of that type are
         /// returned. Also refreshes <see cref="LastResolutions"/>.
         /// </summary>
-        public List<CampaignItem> GetActiveCampaigns(string engagementType = null)
+        public List<CampaignItem> GetActiveCampaigns(string engagementType = null) =>
+            GetActiveCampaigns(engagementType, ignoreFrequency: false);
+
+        /// <summary>
+        /// Eligible campaigns as <see cref="GetActiveCampaigns(string)"/>, but with
+        /// <paramref name="ignoreFrequency"/> skipping the frequency cap: the Inbox Promotion
+        /// Center lists every live campaign, however often it has auto-shown.
+        /// </summary>
+        public List<CampaignItem> GetActiveCampaigns(string engagementType, bool ignoreFrequency)
         {
-            _lastResolutions.Clear();
+            // The Inspector reports the popup rules, so only a capped listing refreshes it.
+            var resolutions = ignoreFrequency ? new List<CampaignResolution>() : _lastResolutions;
+            resolutions.Clear();
             var eligible = new List<CampaignItem>();
 
             if (Config?.Campaigns == null) return eligible;
@@ -104,9 +114,9 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
 
                 try
                 {
-                    var reason = Evaluate(item, engagementType);
+                    var reason = Evaluate(item, engagementType, ignoreFrequency);
                     var ok = reason == null;
-                    _lastResolutions.Add(new CampaignResolution(item.Id, item.EngagementType, ok, ok ? "eligible" : reason));
+                    resolutions.Add(new CampaignResolution(item.Id, item.EngagementType, ok, ok ? "eligible" : reason));
                     if (ok)
                     {
                         eligible.Add(item);
@@ -121,7 +131,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 catch (Exception e)
                 {
                     _log.Error($"{LogTag} campaign '{item.Id}' threw during evaluation: {e.Message}");
-                    _lastResolutions.Add(new CampaignResolution(item.Id, item.EngagementType, false, "evaluation error: " + e.Message));
+                    resolutions.Add(new CampaignResolution(item.Id, item.EngagementType, false, "evaluation error: " + e.Message));
                 }
             }
 
@@ -146,7 +156,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
 
         // ---- eligibility rules (null == eligible) ------------------------
 
-        private string Evaluate(CampaignItem item, string engagementType)
+        private string Evaluate(CampaignItem item, string engagementType, bool ignoreFrequency)
         {
             if (string.IsNullOrEmpty(item.Id)) return "missing id";
 
@@ -181,7 +191,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             if (_isOffline() && !_assetsReady(item))
                 return "assets not cached (offline)";
 
-            if (!_frequency.CanShow(item))
+            if (!ignoreFrequency && !_frequency.CanShow(item))
                 return "frequency cap";
 
             return null;

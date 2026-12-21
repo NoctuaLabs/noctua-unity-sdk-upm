@@ -206,6 +206,7 @@ namespace com.noctuagames.sdk
             {
                 "id" => "noctua-translation.id",
                 "vi" => "noctua-translation.vi",
+                "th" => "noctua-translation.th",
                 _ => "noctua-translation.en"
             };
         }

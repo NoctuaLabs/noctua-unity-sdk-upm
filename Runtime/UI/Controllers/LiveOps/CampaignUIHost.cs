@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
 using com.noctuagames.sdk.UI;
@@ -11,7 +12,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
     /// module needs (Init → localization → activate) without going through <c>UIFactory</c>,
     /// so nothing here references <c>IAdPlaceholderUI</c> or any IAA type.
     /// </summary>
-    public sealed class CampaignUIHost : ICampaignPopupUI
+    public sealed class CampaignUIHost : ICampaignPopupUI, IInboxPromotionCenterUI
     {
         // Above ad placeholders, below SDK modals (retry / error / payment dialogs) so a purchase
         // started from the popup can still show them.
@@ -25,6 +26,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         private readonly ILogger _log = new NoctuaLogger(typeof(CampaignUIHost));
 
         private CampaignPopupPresenter _popup;
+        private InboxPromotionCenterPresenter _inbox;
 
         public CampaignUIHost(PanelSettings panelSettings, NoctuaLocale locale,
             Action<CampaignAction, CampaignItem> dispatch, ICampaignImageSource images,
@@ -46,7 +48,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             {
                 if (_popup == null)
                 {
-                    _popup = Create<CampaignPopupPresenter>("CampaignPopupPresenter");
+                    _popup = Create<CampaignPopupPresenter>("CampaignPopupPresenter", SortingOrder);
                     _popup.Configure(_renderer, _images);
                 }
                 return _popup;
@@ -68,7 +70,26 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
 
         public void Close() => _popup?.Close();
 
-        private T Create<T>(string presenterName) where T : Presenter<object>
+        // ---- Inbox Promotion Center ---------------------------------------------------
+
+        public bool IsInboxShowing => _inbox != null && _inbox.IsShowing;
+
+        public void ShowInbox(IReadOnlyList<InboxPromotionCenterRow> rows,
+            Action<InboxPromotionCenterRow, string, int> onRowTapped, Action onClosed)
+        {
+            if (_inbox == null)
+            {
+                _inbox = Create<InboxPromotionCenterPresenter>("InboxPromotionCenterPresenter", UIUtility.InboxPromotionCenterSortingOrder);
+                _inbox.Configure(_images);
+            }
+            _inbox.Show(rows, onRowTapped, onClosed);
+        }
+
+        public void RefreshInbox(IReadOnlyList<InboxPromotionCenterRow> rows) => _inbox?.Refresh(rows);
+
+        public void CloseInbox() => _inbox?.Close();
+
+        private T Create<T>(string presenterName, float sortingOrder) where T : Presenter<object>
         {
             var go = new GameObject(presenterName);
             go.transform.SetParent(_root.transform);
@@ -80,7 +101,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             var doc = go.GetComponent<UIDocument>();
             if (doc != null)
             {
-                doc.sortingOrder = SortingOrder;
+                doc.sortingOrder = sortingOrder;
                 if (doc.rootVisualElement != null)
                 {
                     UIUtility.ApplyTranslations(doc.rootVisualElement, presenterName, _locale.GetTranslations());

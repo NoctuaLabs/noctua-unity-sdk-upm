@@ -252,5 +252,20 @@
     "ErrorRePasswordNotMatch": "Password is not matched with repeated password",
     "LiveOpsMissionsUnavailable": "Missions are unavailable right now. Please try again later.",
     "LiveOpsCampaignPurchased": "Purchased",
-    "LiveOpsCampaignAlreadyPurchased": "You already bought this offer."
+    "LiveOpsCampaignAlreadyPurchased": "You already bought this offer.",
+
+    "InboxPromotionCenterTitle": "Promotions",
+    "InboxPromotionCenterSubtitle": "Don't miss out on these limited deals!",
+    "InboxPromotionCenterTabAll": "All",
+    "InboxPromotionCenterTabOffers": "Offers",
+    "InboxPromotionCenterTabEvents": "Events",
+    "InboxPromotionCenterTabRewards": "Rewards",
+    "InboxPromotionCenterOngoing": "Ongoing",
+    "InboxPromotionCenterDaysLeft": "{0}d left",
+    "InboxPromotionCenterHoursLeft": "{0}h left",
+    "InboxPromotionCenterMinutesLeft": "{0}m left",
+    "InboxPromotionCenterFrom": "From {0}",
+    "InboxPromotionCenterEmpty": "No events right now",
+    "InboxPromotionCenterEmptyHint": "Check back soon for new offers and events.",
+    "InboxPromotionCenterDiscount": "-{0}%"
 }

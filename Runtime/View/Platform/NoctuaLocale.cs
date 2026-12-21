@@ -360,6 +360,20 @@ namespace com.noctuagames.sdk
 
         LiveOpsMissionsUnavailable,
         LiveOpsCampaignPurchased,
-        LiveOpsCampaignAlreadyPurchased
+        LiveOpsCampaignAlreadyPurchased,
+        InboxPromotionCenterTitle,
+        InboxPromotionCenterSubtitle,
+        InboxPromotionCenterTabAll,
+        InboxPromotionCenterTabOffers,
+        InboxPromotionCenterTabEvents,
+        InboxPromotionCenterTabRewards,
+        InboxPromotionCenterOngoing,
+        InboxPromotionCenterDaysLeft,
+        InboxPromotionCenterHoursLeft,
+        InboxPromotionCenterMinutesLeft,
+        InboxPromotionCenterFrom,
+        InboxPromotionCenterEmpty,
+        InboxPromotionCenterEmptyHint,
+        InboxPromotionCenterDiscount
     }
 }

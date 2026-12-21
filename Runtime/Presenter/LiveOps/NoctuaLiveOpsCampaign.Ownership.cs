@@ -28,6 +28,10 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             // that login lands here. Without asking again its owned cards fall back to "Buy" at
             // the next re-render (a purchase, a price update), though nothing changed in the store.
             if (_shownItem != null) RecheckShownOwnershipAsync().Forget();
+
+            // A login changes who owns what, and drops answers still on their way for the
+            // previous player: check the listed offers behind the badge again.
+            if (_inboxBadgeStarted) RefreshInboxBadge();
         }
 
         /// <summary>

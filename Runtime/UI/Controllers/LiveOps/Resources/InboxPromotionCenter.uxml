@@ -1,0 +1,20 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="./InboxPromotionCenter.uss" />
+    <ui:VisualElement name="Root" class="ipc-root" picking-mode="Position">
+        <ui:VisualElement name="Dialog" class="ipc-dialog">
+            <ui:VisualElement class="ipc-header">
+                <ui:VisualElement class="ipc-header-text">
+                    <ui:Label name="Title" text="Promotions" class="ipc-title" />
+                    <ui:Label name="Subtitle" text="Don't miss out on these limited deals!" class="ipc-subtitle" />
+                </ui:VisualElement>
+                <ui:Button name="CloseButton" class="ipc-exit" />
+            </ui:VisualElement>
+            <ui:VisualElement name="Tabs" class="ipc-tabs" />
+            <ui:ScrollView name="List" class="ipc-list" mode="Vertical" horizontal-scroller-visibility="Hidden" vertical-scroller-visibility="Hidden" />
+            <ui:VisualElement name="Empty" class="ipc-empty">
+                <ui:Label name="EmptyTitle" text="No events right now" class="ipc-empty-title" />
+                <ui:Label name="EmptyHint" text="Check back soon for new offers and events." class="ipc-empty-hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

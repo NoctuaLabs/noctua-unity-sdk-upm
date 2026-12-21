@@ -516,7 +516,8 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         /// False when there is no progress to show — auto-show then moves on, and a popup the
         /// player opened explains itself instead.
         /// </summary>
-        private async UniTask<bool> ShowWithProgressAsync(CampaignItem stored, IReadOnlyDictionary<string, string> gameData, bool auto)
+        private async UniTask<bool> ShowWithProgressAsync(
+            CampaignItem stored, IReadOnlyDictionary<string, string> gameData, bool auto, string source = null)
         {
             try
             {
@@ -548,7 +549,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                     return false;
                 }
 
-                ShowResolved(stored, MergeProgressData(stored, progress, gameData), progressBacked: true, gameData);
+                ShowResolved(stored, MergeProgressData(stored, progress, gameData), progressBacked: true, gameData, source);
                 if (refreshAfter) RefreshProgressQuietlyAsync().Forget();
                 return true;
             }
