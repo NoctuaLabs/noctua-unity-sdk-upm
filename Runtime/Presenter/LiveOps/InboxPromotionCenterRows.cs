@@ -213,7 +213,8 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         /// the badge. <paramref name="rounding"/> <c>"exact"</c> keeps the currency's precision;
         /// anything else rounds up to a clean price: the next cent, or for currencies shown
         /// without decimals, 3 significant digits (Rp 166.667 → Rp 167.000). Null when the
-        /// percent is outside 1 to 99 or <paramref name="price"/> holds no number.
+        /// percent is outside 1 to 99, <paramref name="price"/> holds no number, or the result
+        /// would not fit a decimal.
         /// </summary>
         public static string OriginalPriceFor(string price, int percent, string rounding) =>
             OriginalPriceFor(price, percent, rounding, null, null);
@@ -227,6 +228,18 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         /// Falls back to the clean rounding when the step or the rate can't be worked out.
         /// </summary>
         public static string OriginalPriceFor(string price, int percent, string rounding, string stepUsd, string usdPrice)
+        {
+            try
+            {
+                return OriginalPriceOrThrow(price, percent, rounding, stepUsd, usdPrice);
+            }
+            catch (OverflowException)
+            {
+                return null; // a price past decimal's range (a payload typo): show no strike, keep the row
+            }
+        }
+
+        private static string OriginalPriceOrThrow(string price, int percent, string rounding, string stepUsd, string usdPrice)
         {
             if (percent < 1 || percent > 99 || string.IsNullOrEmpty(price)) return null;
             var number = Number.Match(price);

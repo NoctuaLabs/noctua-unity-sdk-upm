@@ -543,6 +543,9 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                     catch (Exception e) { _log.Debug($"{LogTag} no progress for '{stored.Id}': {e.Message}"); }
                 }
 
+                // Opened from the list, which the player closed while progress loaded: no
+                // campaign and no "unavailable" notice with nothing on screen to explain it.
+                if (source == SourceInboxPromotionCenter && !IsInboxShowing()) return false;
                 if (progress == null)
                 {
                     if (!auto) Unavailable(stored.Id);

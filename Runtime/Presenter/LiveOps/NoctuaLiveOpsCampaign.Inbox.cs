@@ -189,7 +189,10 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             try
             {
                 var shown = false;
-                if (!NeedsOwnershipCheck(stored) || !await IsOwnedAfterCheckAsync(stored))
+                var notOwned = !NeedsOwnershipCheck(stored) || !await IsOwnedAfterCheckAsync(stored);
+                // The player may close the list while the store answers: then open nothing,
+                // rather than a campaign with no list under it.
+                if (notOwned && IsInboxShowing())
                 {
                     shown = GatesOnProgress(stored)
                         ? await ShowWithProgressAsync(stored, null, auto: false, SourceInboxPromotionCenter)
@@ -265,6 +268,8 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             _events?.Send(InboxDismissEvent, payload);
             NotifyInboxBadge();
         }
+
+        private bool IsInboxShowing() => _inboxUI != null && _inboxUI.IsInboxShowing;
 
         /// <summary>A campaign opened from the list closed: the list under it may have changed (bought, claimed).</summary>
         private void OnInboxCampaignClosed() => RefreshInbox();

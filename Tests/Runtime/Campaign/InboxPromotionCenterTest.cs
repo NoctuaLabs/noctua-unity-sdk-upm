@@ -660,6 +660,23 @@ namespace Tests.Runtime.Campaign
             );
         }
 
+        [Test]
+        public void ClosingTheList_WhileARowIsOpening_OpensNothing_AndKeepsTheDot()
+        {
+            var owned = new UniTaskCompletionSource<bool>();
+            var module = Module(_ => owned.Task, Offer("starter", "pack1"), Event("a"));
+            module.ShowInboxPromotionCenter();
+            _screens.Tap("starter"); // waits on the store
+
+            _screens.CloseInbox();
+            owned.TrySetResult(false);
+
+            Assert.IsFalse(_screens.IsShowing, "no campaign on its own once the list is gone");
+            CollectionAssert.IsEmpty(Sent(NoctuaLiveOpsCampaign.ImpressionEvent));
+            Assert.IsTrue(module.GetInboxPromotionCenterRows().Single(r => r.CampaignId == "starter").IsNew);
+            Assert.AreEqual(1, Sent(NoctuaLiveOpsCampaign.InboxDismissEvent).Count());
+        }
+
         // ---- Noctua.LiveOps.Campaign facade ------------------------------------
 
         [Test]

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using com.noctuagames.sdk.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -248,18 +249,31 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         private static string Description(InboxPromotionCenterRow row)
         {
             if (!string.IsNullOrEmpty(row.Subtitle))
-                return Plain(row.Subtitle);
+                return PlainText(row.Subtitle);
             if (string.IsNullOrEmpty(row.Price))
                 return string.Empty;
 
-            var line = "<color=#E5E7EB><b>" + Plain(row.Price) + "</b></color>";
+            var line = "<color=#E5E7EB><b>" + PlainText(row.Price) + "</b></color>";
             if (!string.IsNullOrEmpty(row.OriginalPrice) && row.OriginalPrice != row.Price)
-                line += "  <s>" + Plain(row.OriginalPrice) + "</s>";
+                line += "  <s>" + PlainText(row.OriginalPrice) + "</s>";
             return line;
         }
 
-        private static string Plain(string text) =>
-            "<noparse>" + text.Replace("</noparse>", string.Empty) + "</noparse>";
+        /// <summary>
+        /// <paramref name="text"/> wrapped so the rich-text parser shows it as typed. Every
+        /// closing noparse tag inside is removed, in any case and with any attributes, until none is left: removing it
+        /// once would let "&lt;/no&lt;/noparse&gt;parse&gt;" rebuild one and switch markup back on.
+        /// </summary>
+        public static string PlainText(string text)
+        {
+            var inner = text ?? string.Empty;
+            while (NoparseEnd.IsMatch(inner))
+                inner = NoparseEnd.Replace(inner, string.Empty);
+            return "<noparse>" + inner + "</noparse>";
+        }
+
+        private static readonly Regex NoparseEnd = new Regex(
+            @"<\s*/\s*noparse\b[^>]*>", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
         private static Label TextLabel(string text, string className)
         {

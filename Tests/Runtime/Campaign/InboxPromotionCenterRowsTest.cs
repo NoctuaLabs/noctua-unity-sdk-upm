@@ -377,6 +377,37 @@ namespace Tests.Runtime.Campaign
             }
         }
 
+        [Test]
+        public void OriginalPrice_OfAnAbsurdPrice_IsNull_NotAnOverflow()
+        {
+            var huge = "$" + new string('9', 28);
+            Assert.DoesNotThrow(() =>
+            {
+                Assert.IsNull(InboxPromotionCenterRows.OriginalPriceFor(huge, 10, "nice"));
+                Assert.IsNull(InboxPromotionCenterRows.OriginalPriceFor(huge, 10, "exact"));
+                Assert.IsNull(InboxPromotionCenterRows.OriginalPriceFor(huge, 10, "step", "100", "$0.01"));
+            });
+        }
+
+        [Test]
+        public void PlainText_KeepsPayloadMarkupInert_EvenWhenItRebuildsTheClosingTag()
+        {
+            foreach (var payload in new[]
+            {
+                "</no</noparse>parse><size=300>FREE",
+                "</NoParse><color=red>FREE",
+                "</no</no</noparse>parse>parse><b>FREE",
+                "</noparse x><size=200>FREE",
+                "</ NOPARSE=1><color=red>FREE",
+            })
+            {
+                var text = InboxPromotionCenterPresenter.PlainText(payload);
+                var inner = text.Substring("<noparse>".Length, text.Length - "<noparse></noparse>".Length);
+                Assert.IsTrue(text.StartsWith("<noparse>") && text.EndsWith("</noparse>"), payload);
+                StringAssert.DoesNotContain("</noparse>", inner.ToLowerInvariant(), payload);
+            }
+        }
+
         private sealed class PriceCase
         {
             [JsonProperty("price")] public string Price;
