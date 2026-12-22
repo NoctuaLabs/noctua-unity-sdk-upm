@@ -19,7 +19,7 @@ namespace Tests.Runtime.Campaign
         private const string Source = NoctuaLiveOpsCampaign.SourceInboxPromotionCenter;
 
         /// <summary>Popup and list screens in memory: Show/Close fire the callbacks synchronously, like the real presenters.</summary>
-        private sealed class FakeScreens : ICampaignPopupUI, IInboxPromotionCenterUI
+        private sealed class FakeScreens : ICampaignPopupUI
         {
             public Action<CampaignAction, CampaignItem> Dispatch;
             public CampaignItem ShownItem;

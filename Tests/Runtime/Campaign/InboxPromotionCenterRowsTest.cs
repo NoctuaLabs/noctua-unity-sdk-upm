@@ -33,7 +33,6 @@ namespace Tests.Runtime.Campaign
             string
         >
         {
-            { LocaleTextKey.InboxPromotionCenterOngoing, "Ongoing" },
             { LocaleTextKey.InboxPromotionCenterDaysLeft, "{0}d left" },
             { LocaleTextKey.InboxPromotionCenterHoursLeft, "{0}h left" },
             { LocaleTextKey.InboxPromotionCenterMinutesLeft, "{0}m left" },

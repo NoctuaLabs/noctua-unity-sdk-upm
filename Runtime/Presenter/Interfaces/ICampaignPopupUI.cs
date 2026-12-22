@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace com.noctuagames.sdk.LiveOpsCampaign
 {
@@ -25,5 +26,24 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
 
         /// <summary>Closes the popup if one is showing.</summary>
         void Close();
+
+        /// <summary>
+        /// True while the Inbox Promotion Center is on screen. It sits under the popup, so a
+        /// campaign opened from it returns to it when closed.
+        /// </summary>
+        bool IsInboxShowing { get; }
+
+        /// <summary>
+        /// Shows <paramref name="rows"/>. <paramref name="onRowTapped"/> gets the row, the tab the
+        /// player was on (<c>all</c>, <c>offers</c>, <c>events</c> or <c>rewards</c>) and its
+        /// 1-based position in that tab. <paramref name="onClosed"/> fires once when the screen closes.
+        /// </summary>
+        void ShowInbox(IReadOnlyList<InboxPromotionCenterRow> rows,
+            Action<InboxPromotionCenterRow, string, int> onRowTapped, Action onClosed);
+
+        /// <summary>Redraws the open screen with new rows (a dot cleared, an offer bought), keeping the selected tab.</summary>
+        void RefreshInbox(IReadOnlyList<InboxPromotionCenterRow> rows);
+
+        void CloseInbox();
     }
 }

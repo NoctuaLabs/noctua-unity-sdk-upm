@@ -367,7 +367,6 @@ namespace com.noctuagames.sdk
         InboxPromotionCenterTabOffers,
         InboxPromotionCenterTabEvents,
         InboxPromotionCenterTabRewards,
-        InboxPromotionCenterOngoing,
         InboxPromotionCenterDaysLeft,
         InboxPromotionCenterHoursLeft,
         InboxPromotionCenterMinutesLeft,

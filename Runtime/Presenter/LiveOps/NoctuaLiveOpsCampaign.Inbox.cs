@@ -17,8 +17,6 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         public const string InboxClickEvent = "live_ops_inbox_promotion_center_click";
         public const string InboxDismissEvent = "live_ops_inbox_promotion_center_dismiss";
 
-        private readonly IInboxPromotionCenterUI _inboxUI;
-
         // The visit in progress: its timer and how many rows the player opened.
         private Stopwatch _inboxTimer;
         private int _inboxClicks;
@@ -104,12 +102,12 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         {
             try
             {
-                if (_inboxUI == null || _inboxUI.IsInboxShowing) return;
+                if (_ui == null || _ui.IsInboxShowing) return;
 
                 var rows = GetInboxPromotionCenterRows();
                 _inboxClicks = 0;
                 _inboxTimer = Stopwatch.StartNew();
-                _inboxUI.ShowInbox(rows, OnInboxRowTapped, OnInboxClosed);
+                _ui.ShowInbox(rows, OnInboxRowTapped, OnInboxClosed);
 
                 var newCount = 0;
                 foreach (var row in rows) if (row.IsNew) newCount++;
@@ -133,9 +131,9 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         {
             try
             {
-                if (_inboxUI == null || !_inboxUI.IsInboxShowing) return;
+                if (_ui == null || !_ui.IsInboxShowing) return;
                 if (_dispatcher.CurrentSource == SourceInboxPromotionCenter) ClosePopup();
-                _inboxUI.CloseInbox();
+                _ui.CloseInbox();
             }
             catch (Exception e)
             {
@@ -269,18 +267,15 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             NotifyInboxBadge();
         }
 
-        private bool IsInboxShowing() => _inboxUI != null && _inboxUI.IsInboxShowing;
-
-        /// <summary>A campaign opened from the list closed: the list under it may have changed (bought, claimed).</summary>
-        private void OnInboxCampaignClosed() => RefreshInbox();
+        private bool IsInboxShowing() => _ui != null && _ui.IsInboxShowing;
 
         /// <summary>Redraws the open list (a no-op when it is closed) and raises a changed badge count.</summary>
         public void RefreshInbox()
         {
             try
             {
-                if (_inboxUI != null && _inboxUI.IsInboxShowing)
-                    _inboxUI.RefreshInbox(GetInboxPromotionCenterRows());
+                if (_ui != null && _ui.IsInboxShowing)
+                    _ui.RefreshInbox(GetInboxPromotionCenterRows());
                 // Only once a count was raised: before ready-time ownership is known it may be wrong.
                 if (_raisedBadge >= 0) NotifyInboxBadge();
             }

@@ -12,7 +12,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
     /// module needs (Init → localization → activate) without going through <c>UIFactory</c>,
     /// so nothing here references <c>IAdPlaceholderUI</c> or any IAA type.
     /// </summary>
-    public sealed class CampaignUIHost : ICampaignPopupUI, IInboxPromotionCenterUI
+    public sealed class CampaignUIHost : ICampaignPopupUI
     {
         // Above ad placeholders, below SDK modals (retry / error / payment dialogs) so a purchase
         // started from the popup can still show them.

@@ -64,7 +64,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         /// still holds it.
         /// </summary>
         public static bool HasEnded(CampaignItem item, DateTime utcNow) =>
-            TryParseInstant(EndsAt(item), out var end) && utcNow >= end;
+            CampaignResolver.TryParseInstant(EndsAt(item), out var end) && utcNow >= end;
 
         /// <summary>Offers sell something; rewards track progress; everything else is an event.</summary>
         public static string TabOf(CampaignItem item)
@@ -212,22 +212,17 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         /// or the admin's "$0.99"): price ÷ (1 − percent ÷ 100), so the saving on screen equals
         /// the badge. <paramref name="rounding"/> <c>"exact"</c> keeps the currency's precision;
         /// anything else rounds up to a clean price: the next cent, or for currencies shown
-        /// without decimals, 3 significant digits (Rp 166.667 → Rp 167.000). Null when the
-        /// percent is outside 1 to 99, <paramref name="price"/> holds no number, or the result
-        /// would not fit a decimal.
-        /// </summary>
-        public static string OriginalPriceFor(string price, int percent, string rounding) =>
-            OriginalPriceFor(price, percent, rounding, null, null);
-
-        /// <summary>
-        /// <see cref="OriginalPriceFor(string,int,string)"/> plus the <c>"step"</c> rounding:
-        /// round up to the next multiple of <paramref name="stepUsd"/> (0.01 to 100). For a local
-        /// <paramref name="price"/> the step is converted with the rate local ÷
+        /// without decimals, 3 significant digits (Rp 166.667 → Rp 167.000).
+        /// <para><c>"step"</c> rounds up to the next multiple of <paramref name="stepUsd"/> (0.01
+        /// to 100). For a local <paramref name="price"/> the step is converted with the rate local ÷
         /// <paramref name="usdPrice"/> (the admin's USD fallback; null or equal means the price is
         /// already USD) and tidied down to 1, 2 or 5 × 10ⁿ, so the result stays a round number.
-        /// Falls back to the clean rounding when the step or the rate can't be worked out.
+        /// Falls back to the clean rounding when the step or the rate can't be worked out.</para>
+        /// Null when the percent is outside 1 to 99, <paramref name="price"/> holds no number, or
+        /// the result would not fit a decimal.
         /// </summary>
-        public static string OriginalPriceFor(string price, int percent, string rounding, string stepUsd, string usdPrice)
+        public static string OriginalPriceFor(
+            string price, int percent, string rounding, string stepUsd = null, string usdPrice = null)
         {
             try
             {
@@ -396,21 +391,13 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         {
             // An open-ended campaign gets no pill: "Ongoing" on every row said nothing and
             // took the title's room on narrow screens.
-            if (!TryParseInstant(endsAt, out var end) || end <= utcNow) return;
+            if (!CampaignResolver.TryParseInstant(endsAt, out var end) || end <= utcNow) return;
 
             var left = end - utcNow;
             var (key, amount) = left.TotalDays >= 1 ? (LocaleTextKey.InboxPromotionCenterDaysLeft, (int)left.TotalDays)
                 : left.TotalHours >= 1 ? (LocaleTextKey.InboxPromotionCenterHoursLeft, (int)left.TotalHours)
                 : (LocaleTextKey.InboxPromotionCenterMinutesLeft, Math.Max(1, (int)Math.Ceiling(left.TotalMinutes)));
             row.Pill = string.Format(CultureInfo.InvariantCulture, translate(key), amount);
-        }
-
-        private static bool TryParseInstant(string raw, out DateTime utc)
-        {
-            utc = default;
-            if (string.IsNullOrWhiteSpace(raw)) return false;
-            return DateTime.TryParse(raw, CultureInfo.InvariantCulture,
-                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out utc);
         }
 
         // ---- image -------------------------------------------------------------

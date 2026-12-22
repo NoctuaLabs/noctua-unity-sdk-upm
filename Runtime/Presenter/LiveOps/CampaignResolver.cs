@@ -244,7 +244,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             return null;
         }
 
-        private static bool TryParseInstant(string raw, out DateTime utc)
+        public static bool TryParseInstant(string raw, out DateTime utc)
         {
             utc = default;
             if (string.IsNullOrWhiteSpace(raw)) return false;

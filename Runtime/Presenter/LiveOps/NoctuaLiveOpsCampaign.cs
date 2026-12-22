@@ -147,11 +147,6 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 onDispatched: (item, _) => { if (item != null) SafeInvoke(OnCampaignClicked, item.Id); });
 
             _ui = createPopupUI?.Invoke(_dispatcher.Dispatch, assets, fonts.GetFont);
-            // The list is part of the popup UI host; a custom popup UI without it gets no list.
-            _inboxUI = _ui as IInboxPromotionCenterUI;
-            if (_ui != null && _inboxUI == null)
-                _log.Warning($"{LogTag} the popup UI does not implement IInboxPromotionCenterUI, " +
-                             "so ShowInboxPromotionCenter() will show nothing.");
         }
 
         /// <summary>The resolver behind this facade — read by the sandbox Inspector.</summary>
@@ -325,7 +320,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                         if (ReferenceEquals(_dispatcher.CurrentSource, source)) _dispatcher.CurrentSource = null;
                         _events?.Send(DismissEvent, WithSource(DismissPayload(item, CurrentDismissReason(), visibleTimer), source));
                         SafeInvoke(OnCampaignDismissed, item.Id);
-                        if (source != null) OnInboxCampaignClosed();
+                        if (source != null) RefreshInbox();
                     },
                     onFailed: () => _log.Warning($"ShowPopup: campaign '{item.Id}' failed to render"));
 
@@ -415,11 +410,6 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         }
 
         /// <summary>
-        /// A copy of <paramref name="item"/> whose price keys carry the local price wherever
-        /// <paramref name="prices"/> has one. Keys the campaign does not ship are never added,
-        /// and SKUs with no local price keep their fallback. Pure: never mutates the stored item.
-        /// </summary>
-        /// <summary>
         /// The campaign with its <c>i18n</c> overrides for <paramref name="language"/> laid over
         /// <c>data</c>. Matches the exact code first, then the base language (<c>id-ID</c> → <c>id</c>),
         /// ignoring case. The same item when there is nothing to override.
@@ -428,7 +418,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         {
             if (item?.I18n == null || string.IsNullOrWhiteSpace(language)) return item;
 
-            var overrides = FindLanguage(item.I18n, language.Trim());
+            var overrides = InboxPromotionCenterRows.Localized(item.I18n, language, exactOnly: true);
             if (overrides == null || overrides.Count == 0) return item;
 
             var data = item.Data != null
@@ -444,19 +434,11 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             return copy;
         }
 
-        private static Dictionary<string, string> FindLanguage(
-            Dictionary<string, Dictionary<string, string>> i18n, string language)
-        {
-            var baseLanguage = language.Split('-', '_')[0];
-            Dictionary<string, string> fallback = null;
-            foreach (var pair in i18n)
-            {
-                if (string.Equals(pair.Key, language, StringComparison.OrdinalIgnoreCase)) return pair.Value;
-                if (string.Equals(pair.Key, baseLanguage, StringComparison.OrdinalIgnoreCase)) fallback = pair.Value;
-            }
-            return fallback;
-        }
-
+        /// <summary>
+        /// A copy of <paramref name="item"/> whose price keys carry the local price wherever
+        /// <paramref name="prices"/> has one. Keys the campaign does not ship are never added,
+        /// and SKUs with no local price keep their fallback. Pure: never mutates the stored item.
+        /// </summary>
         public static CampaignItem ApplyStorePrices(CampaignItem item, IReadOnlyDictionary<string, string> prices)
         {
             if (item?.Data == null || prices == null) return item;
