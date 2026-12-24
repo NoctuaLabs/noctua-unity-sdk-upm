@@ -27,6 +27,7 @@ namespace Tests.Runtime.Campaign
         private const string FixtureDir = "Packages/com.noctuagames.sdk/Tests/Runtime/Campaign/Fixtures/";
 
         private const string MissionsId = "daily_missions_season_4";
+        private const string MissionsUid = "cuid-missions";
         private const string OfferId = "monthly_pass";
 
         private HttpMockServer _server;
@@ -81,6 +82,7 @@ namespace Tests.Runtime.Campaign
             System.Func<long?> playerId = null)
         {
             var campaigns = new List<CampaignItem> { Fixture("daily-missions.json", missionsAutoShow, 10) };
+            campaigns[0].CampaignUid = MissionsUid;
             if (withOffer) campaigns.Add(Fixture("multi-offer.json", offerAutoShow, 1));
 
             return NewFacade(
@@ -203,6 +205,95 @@ namespace Tests.Runtime.Campaign
 
             Assert.AreEqual("19", facade.ShownPlayerData["m_use_stm_progress"]);
             Assert.AreEqual("false", facade.ShownPlayerData["m_use_stm_claimed"], "tracker fills what the game left out");
+        });
+
+        [UnityTest]
+        public IEnumerator E8_NotificationTap_BeforeLogin_OpensAfterLogin_InsteadOfAutoShow() => UniTask.ToCoroutine(async () =>
+        {
+            Up(List, Rows(Row("use_stm", 5, 20)));
+            long? player = null;
+            var facade = Facade(offerAutoShow: true, playerId: () => player);
+
+            Assert.IsFalse(await facade.OpenFromNotificationAsync(MissionsUid));
+            Assert.IsFalse(await facade.RunAutoShowAsync());
+            Assert.IsNull(facade.ShownCampaignId);
+
+            player = PlayerId;
+            await facade.OnAccountChangedAsync();
+
+            Assert.AreEqual(MissionsId, facade.ShownCampaignId);
+            Assert.AreEqual("5", facade.ShownPlayerData["m_use_stm_progress"]);
+        });
+
+        [UnityTest]
+        public IEnumerator E9_NotificationTap_Down_NoCopy_OpensTheInbox_WithNoNotice() => UniTask.ToCoroutine(async () =>
+        {
+            Down(List);
+            var facade = Facade();
+            var opened = await facade.OpenFromNotificationAsync(MissionsUid);
+
+            Assert.IsFalse(opened);
+            Assert.IsNull(facade.ShownCampaignId);
+            Assert.IsEmpty(_notices);
+            Assert.IsNotNull(GameObject.Find("InboxPromotionCenterPresenter"));
+        });
+
+        [UnityTest]
+        public IEnumerator E10_PopupReplacedByATap_StaysUp_AfterTheFirstOnesExit() => UniTask.ToCoroutine(async () =>
+        {
+            Up(List, Rows(Row("use_stm", 5, 20)));
+            var facade = Facade();
+            facade.ShowPopup(OfferId);
+            await UniTask.Yield();
+            Assert.AreEqual(OfferId, facade.ShownCampaignId);
+
+            await facade.OpenFromNotificationAsync(MissionsUid);
+            var popup = Object.FindFirstObjectByType<CampaignPopupPresenter>();
+            var until = System.DateTime.UtcNow.AddMilliseconds(600);
+            while (System.DateTime.UtcNow < until) await UniTask.Yield();
+
+            Assert.AreEqual(MissionsId, facade.ShownCampaignId);
+            Assert.IsTrue(popup.IsShowing, "the first popup's exit must not hide the second");
+        });
+
+        [UnityTest]
+        public IEnumerator E11_LaterTap_Wins_OverOneStillLoadingProgress() => UniTask.ToCoroutine(async () =>
+        {
+            _server.AddHandler(List, _ =>
+            {
+                System.Threading.Thread.Sleep(300);
+                return Envelope(Rows(Row("use_stm", 5, 20)));
+            });
+            var offer = Fixture("multi-offer.json", false, 1);
+            offer.CampaignUid = "cuid-offer";
+            var missions = Fixture("daily-missions.json", false, 10);
+            missions.CampaignUid = MissionsUid;
+            var facade = NewFacade(
+                BaseUrl,
+                new CampaignConfig { SchemaVersion = 2, Campaigns = new List<CampaignItem> { missions, offer } },
+                panel: _panel,
+                locale: _locale);
+
+            var first = facade.OpenFromNotificationAsync(MissionsUid);
+            Assert.IsTrue(await facade.OpenFromNotificationAsync("cuid-offer"));
+
+            Assert.IsFalse(await first);
+            Assert.AreEqual(OfferId, facade.ShownCampaignId);
+        });
+
+        [UnityTest]
+        public IEnumerator E12_RenderFailureOverAClosingPopup_LeavesNothingOnScreen() => UniTask.ToCoroutine(async () =>
+        {
+            var facade = Facade();
+            facade.ShowPopup(OfferId);
+            await UniTask.Yield();
+            var popup = Object.FindFirstObjectByType<CampaignPopupPresenter>();
+            Assert.IsTrue(popup.IsShowing);
+
+            facade.ClosePopup();
+            popup.Show(new CampaignItem { Id = "broken" }, 2);
+
+            Assert.IsFalse(popup.IsShowing, "an invisible popup would keep blocking the game's taps");
         });
 
         [UnityTest]

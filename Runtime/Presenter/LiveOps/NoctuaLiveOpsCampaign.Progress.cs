@@ -400,6 +400,11 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 _log.Debug($"{LogTag} progress flush after login failed: {e.Message}");
             }
 
+            if (_notificationNeedsPlayer != null)
+            {
+                await OpenFromNotificationAsync(_notificationNeedsPlayer);
+            }
+
             if (_autoShowNeedsPlayer)
             {
                 _autoShowNeedsPlayer = false;
@@ -531,6 +536,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 EnsureProgressPlayer();
                 IReadOnlyList<LiveOpsProgress> progress = null;
                 var refreshAfter = false;
+                var tap = _notificationTap;
 
                 if (HasUsableProgressCopy())
                 {
@@ -546,12 +552,17 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 // Opened from the list, which the player closed while progress loaded: no
                 // campaign and no "unavailable" notice with nothing on screen to explain it.
                 if (source == SourceInboxPromotionCenter && !IsInboxShowing()) return false;
+                // A notification tapped while progress loaded wins, whatever this popup was opened by.
+                if (tap != _notificationTap) return false;
+                if (auto && source == null && _openedFromNotification) return false;
                 if (progress == null)
                 {
                     if (!auto) Unavailable(stored.Id);
                     return false;
                 }
 
+                // The game may have opened a popup meanwhile: closed first, so its dismiss event is sent.
+                if (source == SourcePushNotification && _shownItem != null) ClosePopup();
                 ShowResolved(stored, MergeProgressData(stored, progress, gameData), progressBacked: true, gameData, source);
                 if (refreshAfter) RefreshProgressQuietlyAsync().Forget();
                 return true;

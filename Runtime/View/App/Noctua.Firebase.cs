@@ -135,11 +135,13 @@ namespace com.noctuagames.sdk
         /// </summary>
         /// <remarks>
         /// The SDK tracks <c>live_ops_push_notification_opened</c> automatically — no subscription needed.
+        /// A notification of a popup campaign with no deeplink also opens that popup by itself.
+        /// A tap that launched the app is kept for the first subscriber, once init completed.
         /// </remarks>
         public static event Action<NoctuaNotificationPayload> OnNotificationTapped
         {
-            add    => _pushHandlers.OnTapped += value;
-            remove => _pushHandlers.OnTapped -= value;
+            add    => _pushHandlers.Taps.Tapped += value;
+            remove => _pushHandlers.Taps.Tapped -= value;
         }
 
         /// <summary>
@@ -160,8 +162,9 @@ namespace com.noctuagames.sdk
         private class PushHandlers
         {
             private bool _registered;
+            private bool _tapRegistered;
             public event Action<NoctuaNotificationPayload> OnReceived;
-            public event Action<NoctuaNotificationPayload> OnTapped;
+            public readonly NotificationTaps Taps = new NotificationTaps();
             public event Action<string>                    OnTokenRefresh;
 
             public PushHandlers()
@@ -187,12 +190,8 @@ namespace com.noctuagames.sdk
                         Track(NoctuaNotificationPayload.ReceivedEventName, payload);
                         OnReceived?.Invoke(payload);
                     });
-                    Instance.Value._nativePlugin.SetNotificationTappedHandler(json =>
-                    {
-                        var payload = NoctuaNotificationPayload.FromJson(json);
-                        Track(NoctuaNotificationPayload.OpenedEventName, payload);
-                        OnTapped?.Invoke(payload);
-                    });
+                    RegisterTapHandler();
+                    Taps.Open();
                     Instance.Value._nativePlugin.SetFirebaseMessagingTokenRefreshHandler(token =>
                         OnTokenRefresh?.Invoke(token ?? string.Empty));
                 }
@@ -200,6 +199,34 @@ namespace com.noctuagames.sdk
                 {
                     Instance.Value?._log?.Warning($"PushHandlers registration failed: {ex.Message}");
                     _registered = false;
+                }
+            }
+
+            /// <summary>Both natives replay a tap that launched the app synchronously, inside this call.</summary>
+            public void RegisterTapHandler()
+            {
+                if (_tapRegistered || Instance.Value?._nativePlugin == null) return;
+                _tapRegistered = true;
+
+                Instance.Value._nativePlugin.SetNotificationTappedHandler(json =>
+                {
+                    var payload = NoctuaNotificationPayload.FromJson(json);
+                    Track(NoctuaNotificationPayload.OpenedEventName, payload);
+                    OpenCampaign(payload);
+                    Taps.Add(payload);
+                });
+            }
+
+            // Must never stop the game's callback from running.
+            private static void OpenCampaign(NoctuaNotificationPayload payload)
+            {
+                try
+                {
+                    LiveOps.Campaign.OpenFromNotification(payload.PopupCampaignUid);
+                }
+                catch (Exception ex)
+                {
+                    Instance.Value?._log?.Warning($"Failed to open the tapped campaign: {ex.Message}");
                 }
             }
 
@@ -221,6 +248,16 @@ namespace com.noctuagames.sdk
 
         /// <summary>Internal hook — call after InitAsync to register the native push bridges.</summary>
         internal static void RegisterPushHandlers() => PushHandlers.Poke(_pushHandlers);
+
+        /// <summary>
+        /// Internal hook — call before campaigns are set up: a notification that launched the app
+        /// must be known before auto-show picks another popup.
+        /// </summary>
+        private static void RegisterNotificationTapHandler(ILogger log)
+        {
+            try { _pushHandlers.RegisterTapHandler(); }
+            catch (Exception e) { log.Warning($"Notification tap handler registration failed: {e.Message}"); }
+        }
 
         // IosPlugin stores a single static callback slot per native call, so two concurrent
         // GetFirebaseMessagingToken() fetches would leave all but the last one hanging.

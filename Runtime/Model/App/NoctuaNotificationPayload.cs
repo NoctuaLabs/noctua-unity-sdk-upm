@@ -96,6 +96,22 @@ namespace com.noctuagames.sdk
         /// <summary>Custom key the push sender sets to tie a push to a campaign.</summary>
         public const string CampaignIdKey = "campaign_id";
 
+        /// <summary>Custom key holding the live ops channel of the campaign that sent the push.</summary>
+        public const string ChannelKey = "noctua_channel";
+
+        /// <summary>Channels with this prefix have a popup (<c>engagement_popup_purchase</c>, <c>engagement_popup_deeplink</c>).</summary>
+        public const string PopupChannelPrefix = "engagement_popup_";
+
+        /// <summary>
+        /// The campaign whose popup a tap on this push opens, or an empty string when the SDK opens
+        /// nothing: a push without a popup, or one with a <see cref="Deeplink"/> the game routes itself.
+        /// </summary>
+        public string PopupCampaignUid =>
+            string.IsNullOrEmpty(Deeplink)
+            && GetCustomString(ChannelKey).StartsWith(PopupChannelPrefix, StringComparison.Ordinal)
+                ? GetCustomString(CampaignIdKey)
+                : string.Empty;
+
         /// <summary>Custom keys with this prefix are copied onto the push events as-is.</summary>
         public const string TrackedKeyPrefix = "noctua_";
 

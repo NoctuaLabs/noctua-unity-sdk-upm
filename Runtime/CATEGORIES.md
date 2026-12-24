@@ -116,6 +116,7 @@ Server-driven engagement popups (purchase / event-deeplink CTAs): config merge, 
 | UI (`UI/Controllers/LiveOps/`) | `CampaignPopupPresenter.cs`, `CampaignPopupFit.cs`, `Resources/CampaignPopup.uxml`, `Resources/Campaign.uss` |
 | Model (`Model/LiveOps/`) | `CampaignConfig.cs`, `CampaignItem.cs`, `CampaignNode.cs`, `CampaignAction.cs`, `CampaignCondition.cs`, `CampaignTargeting.cs`, `CampaignCloseButton.cs`, `CampaignStyleProps.cs`, `CampaignImageSrc.cs` |
 | Inbox Promotion Center (list of live campaigns, red "new" badge) | `Presenter/LiveOps/NoctuaLiveOpsCampaign.Inbox.cs`, `InboxPromotionCenterRows.cs` (row fallbacks, pill, price line); badge storage in `CampaignFrequencyGate.cs`; `Presenter/Interfaces/ICampaignPopupUI.cs`; `UI/Controllers/LiveOps/InboxPromotionCenterPresenter.cs`, `Resources/InboxPromotionCenter.uxml`, `Resources/InboxPromotionCenter.uss`; facade `ShowInboxPromotionCenter` / `CloseInboxPromotionCenter` / `InboxPromotionCenterBadgeCount` on `View/LiveOps/NoctuaCampaign.cs` |
+| Popup opened from a push | `Presenter/LiveOps/NoctuaLiveOpsCampaign.Notification.cs` (partial: `OpenFromNotification` — the tapped campaign's popup, else the inbox), `View/App/NotificationTaps.cs`, `NoctuaNotificationPayload.PopupCampaignUid` |
 | Wiring | `View/Noctua.Initialization.cs` → `InitCampaigns` |
 | Tests | `Tests/Runtime/Campaign/` |
 

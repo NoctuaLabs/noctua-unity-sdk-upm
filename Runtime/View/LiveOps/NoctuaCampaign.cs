@@ -20,6 +20,9 @@ namespace com.noctuagames.sdk
         private NoctuaLiveOpsCampaign _module;
         private CampaignHandlers _handlers;
 
+        // A notification tapped before live ops was ready (it launched the app); the last one wins.
+        private string _tappedCampaignUid;
+
         /// <summary>Fires with a campaign id when its popup is shown.</summary>
         public event Action<string> OnCampaignShown;
 
@@ -206,6 +209,23 @@ namespace com.noctuagames.sdk
             DrainInbox(module);
             _ready.TrySetResult(module);
             module.RefreshInboxBadge();
+
+            // Before the composition root runs auto-show, which this turns off.
+            if (_tappedCampaignUid != null) module.OpenFromNotification(_tappedCampaignUid);
+            _tappedCampaignUid = null;
+        }
+
+        /// <summary>
+        /// SDK-only: the player tapped the notification of campaign <paramref name="campaignUid"/>.
+        /// Opens its popup, or the Inbox Promotion Center when it cannot be shown. A tap before
+        /// live ops is ready waits for <see cref="Attach"/>.
+        /// </summary>
+        public void OpenFromNotification(string campaignUid)
+        {
+            if (string.IsNullOrEmpty(campaignUid)) return;
+
+            if (_module != null) _module.OpenFromNotification(campaignUid);
+            else _tappedCampaignUid = campaignUid;
         }
 
         /// <summary>SDK-only: live ops could not be set up; waiting calls throw <paramref name="error"/>.</summary>
