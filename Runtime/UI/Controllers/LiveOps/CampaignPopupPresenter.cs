@@ -39,6 +39,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         private Action _onClosed;
         private Action _onFailed;
         private bool _closing;
+        private IVisualElementScheduledItem _pendingHide;
         private bool _bound;
 
         /// <summary>True between a successful <see cref="Show"/> and the following <see cref="Close"/>.</summary>
@@ -111,6 +112,10 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 return;
             }
 
+            // The previous popup's exit may still be playing: its hide must not hide this one.
+            _pendingHide?.Pause();
+            _pendingHide = null;
+
             TeardownController();
             _mount.Clear();
             _fitBox = null;
@@ -125,6 +130,8 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             if (built == null)
             {
                 TeardownController();
+                // The previous popup's hide was cancelled above: without this an empty popup keeps blocking taps.
+                HideNow();
                 _onFailed?.Invoke();
                 return;
             }
@@ -246,7 +253,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
             _root?.RemoveFromClassList(ShownClass);
             TeardownController();
 
-            if (_root != null) _root.schedule.Execute(HideNow).StartingIn(ExitTransitionMs);
+            if (_root != null) _pendingHide = _root.schedule.Execute(HideNow).StartingIn(ExitTransitionMs);
             else HideNow();
 
             _onClosed?.Invoke();

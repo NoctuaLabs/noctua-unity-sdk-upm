@@ -931,6 +931,9 @@ namespace com.noctuagames.sdk
                 // Instance.Value._eventSender.Send("sdk_init_set_locale_success");
             }
 
+            // The tap that launched the app must be known before auto-show runs.
+            RegisterNotificationTapHandler(log);
+
             // Wire the server-driven campaign feature (own module — no IAA coupling).
             InitCampaigns(log, initResponse);
 

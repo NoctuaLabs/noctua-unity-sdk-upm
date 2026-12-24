@@ -280,7 +280,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         /// Shows a campaign whose per-player values are settled. <paramref name="gameData"/> is the
         /// game's own part of them, kept so later progress refreshes stay under it.
         /// <paramref name="source"/> is where the player opened it from
-        /// (<see cref="SourceInboxPromotionCenter"/>), or null for an auto or game-called popup.
+        /// (<see cref="SourceInboxPromotionCenter"/>, <see cref="SourcePushNotification"/>), or null for an auto or game-called popup.
         /// False when it could not be shown.
         /// </summary>
         private bool ShowResolved(
@@ -301,7 +301,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                     onShown: shown =>
                     {
                         visibleTimer = System.Diagnostics.Stopwatch.StartNew();
-                        // Opened by the player from the list: not an auto show, so the cap stays put.
+                        // Opened by the player from the list or a notification: not an auto show, so the cap stays put.
                         if (source == null) _resolver.MarkShown(shown);
                         _events?.Send(ImpressionEvent, WithSource(CampaignPayload(shown), source));
                         SafeInvoke(OnCampaignShown, shown.Id);
@@ -322,7 +322,12 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                         SafeInvoke(OnCampaignDismissed, item.Id);
                         if (source != null) RefreshInbox();
                     },
-                    onFailed: () => _log.Warning($"ShowPopup: campaign '{item.Id}' failed to render"));
+                    onFailed: () =>
+                    {
+                        // Nothing is on screen: a stale record would block every later inbox tap.
+                        if (ReferenceEquals(_shownItem, stored)) _shownItem = null;
+                        _log.Warning($"ShowPopup: campaign '{item.Id}' failed to render");
+                    });
 
                 _dispatcher.CurrentDismiss = popup.Close;
                 _dispatcher.CurrentBusy = popup.SetBusy;
@@ -629,6 +634,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
                 var waitingForPlayer = false;
                 foreach (var item in _resolver.GetActiveCampaigns())
                 {
+                    if (_openedFromNotification) return false;
                     if (!item.AutoShow) continue;
 
                     // Whether a purchase_once / purchase_daily offer was bought is known per player. Before login it
@@ -643,6 +649,7 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
 
                     // A bought offer gives way to the next auto_show campaign.
                     if (await IsOwnedAfterCheckAsync(item)) continue;
+                    if (_openedFromNotification) return false;
 
                     if (!GatesOnProgress(item))
                     {

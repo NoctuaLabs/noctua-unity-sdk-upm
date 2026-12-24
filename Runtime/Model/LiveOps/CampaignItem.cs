@@ -27,6 +27,13 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         public string Id;
 
         /// <summary>
+        /// The admin's campaign id, the same value a push notification carries as
+        /// <c>campaign_id</c>: a tap finds its popup by it. Null in local or older payloads.
+        /// </summary>
+        [JsonProperty("campaign_uid")]
+        public string CampaignUid;
+
+        /// <summary>
         /// Widget-schema version this campaign's <see cref="View"/> tree requires.
         /// 0 or missing is treated as 1. A value above
         /// <see cref="SupportedSchemaVersion"/> makes the whole campaign skip.

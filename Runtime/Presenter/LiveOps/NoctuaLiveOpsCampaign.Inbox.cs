@@ -184,13 +184,15 @@ namespace com.noctuagames.sdk.LiveOpsCampaign
         private async UniTaskVoid OpenFromInboxAsync(CampaignItem stored)
         {
             _inboxOpening = true;
+            var tap = _notificationTap;
             try
             {
                 var shown = false;
                 var notOwned = !NeedsOwnershipCheck(stored) || !await IsOwnedAfterCheckAsync(stored);
                 // The player may close the list while the store answers: then open nothing,
                 // rather than a campaign with no list under it.
-                if (notOwned && IsInboxShowing())
+                // A notification tapped meanwhile wins too.
+                if (notOwned && IsInboxShowing() && tap == _notificationTap)
                 {
                     shown = GatesOnProgress(stored)
                         ? await ShowWithProgressAsync(stored, null, auto: false, SourceInboxPromotionCenter)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using com.noctuagames.sdk.LiveOpsCampaign;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -111,6 +112,94 @@ namespace Tests.Runtime.Campaign
             new List<(CampaignAction, CampaignItem)>();
 
         public void Dispatch(CampaignAction action, CampaignItem campaign) => Calls.Add((action, campaign));
+    }
+
+    /// <summary>Popup and list screens in memory: Show/Close fire the callbacks synchronously, like the real presenters.</summary>
+    public sealed class FakeScreens : ICampaignPopupUI
+    {
+        public Action<CampaignAction, CampaignItem> Dispatch;
+        public CampaignItem ShownItem;
+        public IReadOnlyList<InboxPromotionCenterRow> Rows;
+        public int InboxShows;
+        public int InboxRefreshes;
+
+        private Action<CampaignItem> _onShown;
+        private Action _onClosed;
+        private Action _onFailed;
+
+        /// <summary>Set to make the next popups fail to render.</summary>
+        public bool FailRender;
+        private Action<InboxPromotionCenterRow, string, int> _onRowTapped;
+        private Action _onInboxClosed;
+
+        public bool IsShowing { get; private set; }
+        public bool IsInboxShowing { get; private set; }
+
+        public void SetCallbacks(Action<CampaignItem> onShown, Action onClosed, Action onFailed)
+        {
+            _onShown = onShown;
+            _onClosed = onClosed;
+            _onFailed = onFailed;
+        }
+
+        public void Show(CampaignItem item, int configSchemaVersion)
+        {
+            if (FailRender)
+            {
+                _onFailed?.Invoke();
+                return;
+            }
+            ShownItem = item;
+            IsShowing = true;
+            _onShown?.Invoke(item);
+        }
+
+        public bool Refresh(CampaignItem item, int configSchemaVersion) => IsShowing;
+
+        public void SetBusy(bool busy) { }
+
+        public void Close()
+        {
+            if (!IsShowing)
+                return;
+            IsShowing = false;
+            _onClosed?.Invoke();
+        }
+
+        public void ShowInbox(
+            IReadOnlyList<InboxPromotionCenterRow> rows,
+            Action<InboxPromotionCenterRow, string, int> onRowTapped,
+            Action onClosed
+        )
+        {
+            Rows = rows;
+            _onRowTapped = onRowTapped;
+            _onInboxClosed = onClosed;
+            IsInboxShowing = true;
+            InboxShows++;
+        }
+
+        public void RefreshInbox(IReadOnlyList<InboxPromotionCenterRow> rows)
+        {
+            Rows = rows;
+            InboxRefreshes++;
+        }
+
+        public void CloseInbox()
+        {
+            if (!IsInboxShowing)
+                return;
+            IsInboxShowing = false;
+            _onInboxClosed?.Invoke();
+        }
+
+        public void Tap(string campaignId, string tab = "all")
+        {
+            var row = Rows.First(r => r.CampaignId == campaignId);
+            // The same rule the presenter draws with, so position is the SDK's own.
+            var inTab = InboxPromotionCenterRows.InTab(Rows, tab).ToList();
+            _onRowTapped(row, tab, inTab.IndexOf(row) + 1);
+        }
     }
 
     internal static class CampaignFactory
