@@ -137,6 +137,8 @@ Noctua.Event.SetCurrentFeature("Battle"); // leaving Shop -> sends feature_engag
 }
 ```
 
+**On every other event:** while a feature is set, all events sent to the Noctua tracker (custom events and SDK events such as `purchase_completed`) also carry `feature_tag` and `feature_visit_id`. Values you pass yourself win. The copies sent to Firebase, Adjust and Facebook do not get these fields. To count feature visits or time, filter on `event_name = 'feature_engagement'`, not on the presence of `feature_tag`.
+
 **Optional: use the Unity scene name as the feature.** Any string works as a feature name. If each feature is its own scene, you can instead pass the active scene name:
 
 ```csharp

@@ -67,7 +67,8 @@ namespace com.noctuagames.sdk.Events
         /// <summary>
         /// Sets the current feature/screen the player is on. Automatically sends a
         /// <c>feature_engagement</c> event for the previous feature (if any) with the
-        /// elapsed time and a unique visit ID.
+        /// elapsed time and a unique visit ID. While a feature is set, every event sent to the
+        /// Noctua tracker also carries its <c>feature_tag</c> and <c>feature_visit_id</c>.
         /// </summary>
         /// <param name="featureName">Feature or screen name. Pass empty string to clear.</param>
         public void SetCurrentFeature(string featureName)
@@ -110,6 +111,16 @@ namespace com.noctuagames.sdk.Events
         public string GetCurrentFeature()
         {
             return NoctuaExperiment.GetCurrentFeature();
+        }
+
+        /// <summary>
+        /// Gets the visit ID of the currently active feature. Each <see cref="SetCurrentFeature"/>
+        /// call with a feature name starts a new visit.
+        /// </summary>
+        /// <returns>Visit ID or empty string when no feature is active.</returns>
+        public string GetCurrentFeatureVisitId()
+        {
+            return _currentFeatureVisitId ?? string.Empty;
         }
 
         /// <summary>

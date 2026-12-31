@@ -238,6 +238,9 @@ namespace com.noctuagames.sdk
                     FcmTokenFunc = () => _cachedFcmToken,
                     AdjustOfflineModeDisabledFunc = AdjustOfflineModeDisabled,
                     PlayerTagsFunc = () => _config.Noctua?.PlayerRemoteConfigs?.Tags,
+                    // _event is created later in this constructor, so it is null for the first events.
+                    FeatureTagFunc = () => _event?.GetCurrentFeature(),
+                    FeatureVisitIdFunc = () => _event?.GetCurrentFeatureVisitId(),
                 },
                 locale
             );

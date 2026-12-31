@@ -426,7 +426,7 @@ Three parallel engagement signals in `SessionTracker.cs`:
 
 ## Common Event Properties
 
-`EventSender.Send` adds these with `TryAdd` (caller values win) to every event, among others: `experiment` (active experiment), `tags` (player remote-config tags) and `current_scene` (`SceneManager.GetActiveScene().name`, omitted when the scene name is empty). `feature_tag` is **not** a common property — it only appears on `feature_engagement` (the feature being left).
+`EventSender.Send` adds these with `TryAdd` (caller values win) to every event, among others: `experiment` (active experiment), `tags` (player remote-config tags) and `current_scene` (`SceneManager.GetActiveScene().name`, omitted when the scene name is empty). `feature_tag` and `feature_visit_id` are added while a feature is set (`SetCurrentFeature`); they are read when `Send` is called, not in its async part, so a feature change right after does not relabel the event. `feature_engagement` passes its own values (the feature being left).
 
 ## Testing
 

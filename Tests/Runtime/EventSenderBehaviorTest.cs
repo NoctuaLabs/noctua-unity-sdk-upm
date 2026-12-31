@@ -42,6 +42,9 @@ namespace Tests.Runtime
     ///
     /// Group G — current_scene attached to every event (2 tests)
     ///   Active Unity scene name is added via TryAdd, so caller values win.
+    ///
+    /// Group H — feature_tag / feature_visit_id attached to every event (5 tests)
+    ///   Read when Send() is called; caller values win; omitted when no feature is active.
     /// </summary>
     [TestFixture]
     public class EventSenderBehaviorTest
@@ -611,6 +614,122 @@ namespace Tests.Runtime
                         data: new Dictionary<string, IConvertible> { { "current_scene", "CallerScene" } });
                     Assert.IsNotNull(ev, "No scene_test_caller event received");
                     Assert.AreEqual("CallerScene", ev["current_scene"]?.ToString());
+                }
+                finally
+                {
+                    sender.Dispose();
+                }
+            });
+
+        // ═══════════════════════════════════════════════════════════════════════
+        // Group H — feature_tag / feature_visit_id on every event
+        // ═══════════════════════════════════════════════════════════════════════
+
+        private static EventSender MakeFeatureSender(Func<string> tag, Func<string> visitId) =>
+            new EventSender(
+                new EventSenderConfig
+                {
+                    BaseUrl      = "http://localhost:19882/api/v1",
+                    ClientId     = "unit_test_client",
+                    BundleId     = "com.test.behavior",
+                    BatchSize    = 1,
+                    CycleDelay   = 100,
+                    NativePlugin = new DefaultNativePlugin(),
+                    FeatureTagFunc = tag,
+                    FeatureVisitIdFunc = visitId,
+                },
+                new NoctuaLocale()
+            );
+
+        [UnityTest]
+        public IEnumerator Feature_Active_AttachesTagAndVisitId() =>
+            UniTask.ToCoroutine(async () =>
+            {
+                var sender = MakeFeatureSender(() => "Shop", () => "visit-1");
+                try
+                {
+                    var ev = await SendAndCapture(sender, "feature_test_active");
+                    Assert.IsNotNull(ev, "No feature_test_active event received");
+                    Assert.AreEqual("Shop", ev["feature_tag"]?.ToString());
+                    Assert.AreEqual("visit-1", ev["feature_visit_id"]?.ToString());
+                }
+                finally
+                {
+                    sender.Dispose();
+                }
+            });
+
+        [UnityTest]
+        public IEnumerator Feature_None_OmitsBothKeys() =>
+            UniTask.ToCoroutine(async () =>
+            {
+                var sender = MakeFeatureSender(() => "", () => "");
+                try
+                {
+                    var ev = await SendAndCapture(sender, "feature_test_none");
+                    Assert.IsNotNull(ev, "No feature_test_none event received");
+                    Assert.IsFalse(ev.ContainsKey("feature_tag"), "feature_tag must be absent");
+                    Assert.IsFalse(ev.ContainsKey("feature_visit_id"), "feature_visit_id must be absent");
+                }
+                finally
+                {
+                    sender.Dispose();
+                }
+            });
+
+        [UnityTest]
+        public IEnumerator Feature_CallerValuesNotOverwritten() =>
+            UniTask.ToCoroutine(async () =>
+            {
+                var sender = MakeFeatureSender(() => "Battle", () => "visit-2");
+                try
+                {
+                    var ev = await SendAndCapture(sender, "feature_test_caller", data: new Dictionary<string, IConvertible> { { "feature_tag", "Shop" }, { "feature_visit_id", "visit-1" } });
+                    Assert.IsNotNull(ev, "No feature_test_caller event received");
+                    Assert.AreEqual("Shop", ev["feature_tag"]?.ToString());
+                    Assert.AreEqual("visit-1", ev["feature_visit_id"]?.ToString());
+                }
+                finally
+                {
+                    sender.Dispose();
+                }
+            });
+
+        [UnityTest]
+        public IEnumerator Feature_CallerTagForOtherFeature_OmitsVisitId() =>
+            UniTask.ToCoroutine(async () =>
+            {
+                var sender = MakeFeatureSender(() => "Battle", () => "visit-2");
+                try
+                {
+                    var ev = await SendAndCapture(sender, "feature_test_other", data: new Dictionary<string, IConvertible> { { "feature_tag", "Shop" } });
+                    Assert.IsNotNull(ev, "No feature_test_other event received");
+                    Assert.AreEqual("Shop", ev["feature_tag"]?.ToString());
+                    Assert.IsFalse(ev.ContainsKey("feature_visit_id"), "feature_visit_id must be absent");
+                }
+                finally
+                {
+                    sender.Dispose();
+                }
+            });
+
+        [UnityTest]
+        public IEnumerator Feature_ChangedRightAfterSend_KeepsFeatureAtSendTime() =>
+            UniTask.ToCoroutine(async () =>
+            {
+                var tag = "Shop";
+                var visitId = "visit-1";
+                var sender = MakeFeatureSender(() => tag, () => visitId);
+                try
+                {
+                    var capture = SendAndCapture(sender, "feature_test_switch");
+                    tag = "Battle";
+                    visitId = "visit-2";
+
+                    var ev = await capture;
+                    Assert.IsNotNull(ev, "No feature_test_switch event received");
+                    Assert.AreEqual("Shop", ev["feature_tag"]?.ToString());
+                    Assert.AreEqual("visit-1", ev["feature_visit_id"]?.ToString());
                 }
                 finally
                 {

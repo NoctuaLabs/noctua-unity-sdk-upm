@@ -74,6 +74,12 @@ namespace com.noctuagames.sdk.Events
         /// <summary>Delegate that returns the player's current remote-config tags (may be null before init or if unset).</summary>
         public Func<List<string>> PlayerTagsFunc;
 
+        /// <summary>Delegate that returns the feature the player is in (null or empty when none).</summary>
+        public Func<string> FeatureTagFunc;
+
+        /// <summary>Delegate that returns the visit ID of the feature the player is in (null or empty when none).</summary>
+        public Func<string> FeatureVisitIdFunc;
+
         /// <summary>Firebase configuration controlling custom event tracking per platform.</summary>
         public FirebaseConfig FirebaseConfig = new FirebaseConfig();
     }
@@ -183,7 +189,7 @@ namespace com.noctuagames.sdk.Events
             try { return func(); }
             catch (Exception e)
             {
-                _log.Warning($"[Event Sender] FcmTokenFunc threw: {e.Message}");
+                _log.Warning($"[Event Sender] Config delegate threw: {e.Message}");
                 return null;
             }
         }
@@ -488,6 +494,20 @@ namespace com.noctuagames.sdk.Events
             foreach (var field in nullFields)
             {
                 data.Remove(field);
+            }
+
+            // Read now, not in the async task below: by the time that task runs the player may
+            // already be in another feature. Caller values win, so feature_engagement keeps the
+            // feature being left; the visit ID is only added when it belongs to the event's feature.
+            var featureTag = SafeInvoke(_config.FeatureTagFunc);
+            if (!string.IsNullOrEmpty(featureTag))
+            {
+                var featureVisitId = SafeInvoke(_config.FeatureVisitIdFunc);
+                data.TryAdd("feature_tag", featureTag);
+                if (!string.IsNullOrEmpty(featureVisitId) && data["feature_tag"].ToString() == featureTag)
+                {
+                    data.TryAdd("feature_visit_id", featureVisitId);
+                }
             }
 
             // Fire-and-forget safe background task

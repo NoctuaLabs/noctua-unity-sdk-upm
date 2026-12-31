@@ -725,6 +725,22 @@ namespace Tests.Runtime.Events
         }
 
         [Test]
+        public void GetCurrentFeatureVisitId_MatchesEngagementEvent_AndClears()
+        {
+            var svc = new NoctuaEventService(_nativeTracker, _eventSender);
+            Assert.AreEqual("", svc.GetCurrentFeatureVisitId(), "No visit before any feature is set");
+
+            svc.SetCurrentFeature("shop");
+            var visitId = svc.GetCurrentFeatureVisitId();
+            Assert.IsFalse(string.IsNullOrEmpty(visitId));
+
+            svc.SetCurrentFeature(""); // leave shop
+            var engagement = _eventSender.GetEvents("feature_engagement").First();
+            Assert.AreEqual(visitId, engagement["feature_visit_id"]?.ToString());
+            Assert.AreEqual("", svc.GetCurrentFeatureVisitId(), "Clearing the feature ends the visit");
+        }
+
+        [Test]
         public void SetCurrentFeature_NullEventSender_DoesNotThrow()
         {
             var svc = new NoctuaEventService(_nativeTracker, null);
